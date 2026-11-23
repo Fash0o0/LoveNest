@@ -43,14 +43,21 @@ include_once 'Nav.php';
                         <label id="switchurl" style="display:block;" for="switch3" data-on-label="Yes"
                                data-off-label="No"></label>
                     </div>
+                    <details class="photo-picker">
+                    <?php
+                    require_once __DIR__ . '/photoPicker.php';
+                    photoPickerTrigger(null, '添加一张回忆照片', '上传图片或粘贴图片链接');
+                    ?>
                     <div class="form-group mb-3" id="img_url">
                         <label for="album-url">图片地址</label>
                         <input type="text" name="img" class="form-control" id="album-url" maxlength="300"
                                placeholder="上传后自动填写，也可输入图片URL（可留空）" value="">
                     </div>
-                    <?php include __DIR__ . '/listPhotoFields.php'; ?>
+                    <button class="btn btn-outline-primary mb-3" type="button" id="album-upload">上传照片</button>
+                    <?php $compactPhotoMetadata = true; include __DIR__ . '/listPhotoFields.php'; ?>
+                    </details>
+                    <p data-save-status role="status"></p>
                     <div class="form-group mb-3 text_right">
-                        <button class="btn btn-success mr-2" type="button" id="album-upload">上传照片</button>
                         <button class="btn btn-primary" type="submit" id="album-save">提交修改</button>
                     </div>
                 </form>
@@ -60,7 +67,7 @@ include_once 'Nav.php';
     </div> <!-- end col-->
 </div>
 
-<script src="assets/js/album-upload.js?v=3" defer></script>
+<script src="assets/js/album-upload.js?v=<?= filemtime(__DIR__ . '/assets/js/album-upload.js') ?>" defer></script>
 
 <?php
 include_once 'Footer.php';

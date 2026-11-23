@@ -1,9 +1,9 @@
 <?php
 session_start();
 require __DIR__ . '/albumUploadCommon.php';
-albumAuthorizeRequest();
+$admin = ($_POST['scope'] ?? '') !== 'member';
+$db = albumAuthorizeRequest($admin);
 list($date, $description) = albumMetadata();
-$filename = albumFilename($description);
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store');
 
@@ -29,31 +29,25 @@ if (!$image) {
     albumFailure('照片内容无法读取，请换一张照片重试。');
 }
 
-$relativeDirectory = 'images/' . substr($date, 0, 4) . '/' . substr($date, 5, 2);
-$directory = dirname(__DIR__);
+$relativeDirectory = substr($date, 0, 4) . '/' . substr($date, 5, 2);
+$storedName = 'ln-managed-' . bin2hex(random_bytes(16)) . '.webp';
+$relative = $relativeDirectory . '/' . $storedName;
+$path = coupleImageFile($relative);
+if ($path === null) {
+    albumFailure('照片存储路径不可用。', 500);
+}
+$directory = coupleImageRoot();
 foreach (explode('/', $relativeDirectory) as $part) {
     $directory .= '/' . $part;
     if (is_link($directory) || (!is_dir($directory) && !@mkdir($directory, 0755)) || !is_dir($directory)) {
-        imagedestroy($image);
         albumFailure('无法创建照片目录，请检查服务器存储空间和目录权限。', 500);
     }
 }
 
-// Exclusive creation prevents overwrites even for simultaneous requests.
-$handle = false;
-for ($number = 1; $number <= 1000; $number++) {
-    $storedName = $filename . ($number === 1 ? '' : '-' . $number) . '.webp';
-    $path = $directory . '/' . $storedName;
-    $handle = @fopen($path, 'x+b');
-    if ($handle) break;
-    if (!file_exists($path)) {
-        imagedestroy($image);
-        albumFailure('照片无法写入，请检查存储空间和目录权限。', 500);
-    }
-}
+$path = coupleImageFile($relative);
+$handle = $path ? @fopen($path, 'x+b') : false;
 if (!$handle) {
-    imagedestroy($image);
-    albumFailure('同名照片过多，请换一个图片描述。', 409);
+    albumFailure('照片无法写入，请检查服务器存储空间。', 500);
 }
 
 // Re-encode to strip metadata and content appended to the uploaded file.
@@ -63,9 +57,15 @@ $written = @imagewebp($image, $handle, 85);
 fflush($handle);
 $stat = fstat($handle);
 fclose($handle);
-imagedestroy($image);
 if (!$written || !$stat || $stat['size'] < 1 || $stat['size'] > 2 * 1024 * 1024) {
     @unlink($path);
     albumFailure('照片保存失败，请缩小照片后重试。', 500);
 }
-echo json_encode(array('url' => '/' . $relativeDirectory . '/' . $storedName), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+try {
+    $db->execute_query("INSERT INTO couple_photos (path, state, uploader, description) VALUES (?, 'pending', ?, ?)", [$relative, coupleUploadActor($admin), $description]);
+} catch (Throwable $error) {
+    @unlink($path);
+    [$status, $message] = coupleError($error);
+    albumFailure($message, $status);
+}
+echo json_encode(['url' => couplePhotoUrl($relative)], JSON_THROW_ON_ERROR);

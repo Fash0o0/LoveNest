@@ -16,11 +16,13 @@ function listPhotoValues($imageField)
         preg_match('/[\x00-\x20\x7f<>"\x27]/u', $url)) {
         albumFailure('请填写有效图片URL，地址不能超过300个字符。');
     }
-    if (strpos($url, '/images/') === 0) {
+    if (str_starts_with($url, '/photo.php?')) {
+        if (couplePhotoPath($url) === null) albumFailure('照片地址无效，请重新上传。');
+    } elseif (strpos($url, '/images/') === 0) {
         $root = realpath(dirname(__DIR__) . '/images');
         $path = realpath(dirname(__DIR__) . $url);
         if (!$root || !$path || strpos($path, $root . DIRECTORY_SEPARATOR) !== 0 ||
-            !is_file($path) || strtolower(pathinfo($path, PATHINFO_EXTENSION)) !== 'webp') {
+            !is_file($path)) {
             albumFailure('本站照片不存在，请重新上传。');
         }
     } elseif (!filter_var($url, FILTER_VALIDATE_URL) ||

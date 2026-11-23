@@ -56,7 +56,7 @@ $resarticle = mysqli_query($connect, $article);
                                             <i class=" mdi mdi-clipboard-text-play-outline mr-1"></i>修改
                                         </button>
                                     </a>
-                                    <a href="javascript:del(<?php echo $info['id']; ?>,'<?php echo $info['articletitle']; ?>');">
+                                    <a href="/couple-delete.php?scope=admin&amp;kind=moment&amp;id=<?= (int) $info['id'] ?>">
                                         <button type="button" class="btn btn-danger btn-rounded">
                                             <i class=" mdi mdi-delete-empty mr-1"></i>删除
                                         </button>
@@ -78,13 +78,6 @@ $resarticle = mysqli_query($connect, $article);
 </div>
 
 
-<script>
-    function del(id, articletitle) {
-        if (confirm('您确认要删除标题为 ' + articletitle + ' 的文章吗')) {
-            location.href = 'dellitt.php?id=' + id + '&title' + articletitle;
-        }
-    }
-</script>
 <?php
 include_once 'Footer.php';
 ?>

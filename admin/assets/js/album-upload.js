@@ -21,29 +21,37 @@
     }
 
     function message(text, error) {
-        status.textContent = text;
-        status.className = 'mb-3 ' + (error ? 'text-danger' : 'text-success');
+        const separate = form.querySelector('[data-save-status]');
+        const output = separate && !status.closest('details')?.open ? separate : status;
+        if (separate) separate.textContent = '';
+        status.textContent = '';
+        output.textContent = text;
+        output.className = 'mb-3 ' + (error ? 'text-danger' : 'text-success');
     }
 
     function setBusy(value) {
         busy = value;
+        form.setAttribute('aria-busy', String(value));
         [uploadButton, saveButton, date, description, url].forEach(function (control) {
             control.disabled = value;
         });
         if (isList) {
             form.elements.eventname.disabled = value;
-            form.elements.icon.disabled = value;
+            if (form.elements.icon) form.elements.icon.disabled = value;
         }
     }
 
     function metadataValid() {
         description.value = description.value.trim();
         if (isList && !description.value) {
-            description.value = Array.from(form.elements.eventname.value.trim()).slice(0, 25).join('');
+            const title = Array.from(form.elements.eventname.value.trim()).slice(0, 25).join('');
+            description.value = /[\p{L}\p{N}]/u.test(title) ? title : '清单配图';
         }
         if (!date.reportValidity() || !description.reportValidity()) return false;
         if (!/[\p{L}\p{N}]/u.test(description.value)) {
             message('图片描述至少需要包含一个文字或数字。', true);
+            const options = description.closest('details');
+            if (options) options.open = true;
             description.focus();
             return false;
         }
@@ -100,7 +108,7 @@
     function sendPhoto(data) {
         return new Promise(function (resolve, reject) {
             const request = new XMLHttpRequest();
-            request.open('POST', 'albumUpload.php');
+            request.open('POST', '/admin/albumUpload.php');
             request.timeout = 90000;
             request.upload.onprogress = function (event) {
                 if (event.lengthComputable) {
@@ -140,6 +148,7 @@
             const blob = await compress(file);
             const data = new FormData();
             data.append('csrf', form.elements.csrf.value);
+            if (form.dataset.member === '1') data.append('scope', 'member');
             data.append('imgDatd', chosenDate);
             data.append('imgText', chosenDescription);
             data.append('photo', blob, 'photo.webp');
@@ -147,7 +156,7 @@
             uploaded = { url: url.value, date: chosenDate, description: chosenDescription };
             preview.src = url.value;
             previewWrap.hidden = false;
-            message(isList ? '上传成功，请点击“提交修改”保存清单。' : '上传成功，请点击“新增相册”保存。');
+            message(isList ? '上传成功，请保存清单。' : '上传成功，请点击“新增相册”保存。');
         } catch (error) {
             message(error.message, true);
         } finally {
@@ -165,7 +174,7 @@
             url.value = '';
             previewWrap.hidden = true;
             uploaded = null;
-            message('日期或描述已修改，请重新上传，使目录和文件名与新内容一致。', true);
+            message('日期或描述已修改，请重新上传，使照片归档日期和描述与新内容一致。', true);
         }
     }
     date.addEventListener('change', metadataChanged);
@@ -173,8 +182,8 @@
     url.addEventListener('input', function () {
         if (uploaded && url.value !== uploaded.url) {
             uploaded = null;
-            previewWrap.hidden = true;
         }
+        if (url.value.trim() !== preview.getAttribute('src')) previewWrap.hidden = true;
     });
 
     form.addEventListener('submit', async function (event) {
@@ -189,6 +198,11 @@
         setBusy(true);
         message(isList ? '正在保存清单…' : '正在保存相册…');
         try {
+            if (window.saveCouplePanel) {
+                await window.saveCouplePanel(form, data);
+                setBusy(false);
+                return;
+            }
             const response = await fetch(form.action, { method: 'POST', body: data, credentials: 'same-origin' });
             const text = await response.text();
             if (!response.ok || text.trim() !== '1') {
@@ -198,7 +212,7 @@
             }
             message(isList ? '保存成功，正在返回恋爱清单…' : '新增相册成功，正在返回相册列表…');
             setBusy(false);
-            window.location.assign(isList ? 'lovelist.php' : 'loveImgSet.php');
+            window.location.assign(form.dataset.return || (isList ? 'lovelist.php' : 'loveImgSet.php'));
         } catch (error) {
             message(error.message, true);
             setBusy(false);

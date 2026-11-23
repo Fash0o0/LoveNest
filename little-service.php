@@ -73,9 +73,14 @@ function little_record(array $row, array $settings): array
     $images = is_array($stored) ? $stored : $parts['images'];
     $images = array_values(array_filter(array_map(static fn($url): string => is_string($url) ? little_safe_url($url) : '', $images)));
     $name = html_entity_decode((string) ($row['articlename'] ?? ''), ENT_QUOTES, 'UTF-8');
+    $owner = (int) ($row['couple_owner'] ?? 0);
+    $personForOwner = [1 => 'boy', 2 => 'girl'][$owner] ?? null;
+    if ($personForOwner && !empty($settings[$personForOwner])) {
+        $name = html_entity_decode((string) $settings[$personForOwner], ENT_QUOTES, 'UTF-8');
+    }
     $avatar = 'Style/img/about.png';
     foreach (['boy','girl'] as $person) {
-        if ($name === html_entity_decode((string) ($settings[$person] ?? ''), ENT_QUOTES, 'UTF-8') && !empty($settings[$person . 'img'])) {
+        if (($personForOwner ? $personForOwner === $person : $name === html_entity_decode((string) ($settings[$person] ?? ''), ENT_QUOTES, 'UTF-8')) && !empty($settings[$person . 'img'])) {
             $avatar = 'https://q1.qlogo.cn/g?b=qq&nk=' . rawurlencode((string) $settings[$person . 'img']) . '&s=100';
         }
     }

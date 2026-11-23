@@ -20,7 +20,8 @@ if (isset($_SESSION['loginadmin']) && $_SESSION['loginadmin'] <> '') {
 
         if ($pw) {
             $loginsql = "update login set user = '$adminName' ,pw ='" . md5($pw) . "' where id = 1";
-            session_destroy();
+            unset($_SESSION['loginadmin']);
+            session_regenerate_id(true);
         } else {
             $loginsql = "update login set user = '$adminName' where id = 1";
         }

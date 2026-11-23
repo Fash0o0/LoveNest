@@ -11,8 +11,16 @@ $batch = little_fetch($connect, [], $singleId);
     <main class="central love-page" <?= $singleId ? 'data-auto-open="' . $singleId . '"' : '' ?>>
         <header class="love-page__intro"><span>OUR LITTLE MOMENTS</span><h1>点点滴滴</h1><p><?= little_escape((string) $text['deci1']) ?></p></header>
         <?php if ($singleId): ?><a class="love-page__back" href="little.php">← 回到时间轴</a><?php endif; ?>
+        <?php coupleNotice(); ?>
+        <?php if ($member): ?>
+            <div class="entry-toolbar love-page__compose">
+                <button type="button" class="entry-button entry-button--primary" data-editor="/couple-edit.php?kind=moment"
+                    aria-label="写点滴" title="写点滴"></button>
+                <span data-entry-notice role="status"></span>
+            </div>
+        <?php endif; ?>
         <div class="love-timeline" data-feed-url="little-feed.php">
-            <?php foreach ($batch['rows'] as $row) little_card(little_record($row, $text)); ?>
+            <?php foreach ($batch['rows'] as $row) little_card(little_record($row, $text), coupleCanEditMoment($member, isset($row['couple_owner']) ? (int) $row['couple_owner'] : null)); ?>
         </div>
         <?php if (!$batch['rows']): ?><p class="love-page__empty"><?= $singleId ? '这条记录暂时找不到了。' : '故事从这里开始，期待我们的第一条记录。' ?></p><?php endif; ?>
         <div class="love-page__loading" role="status" aria-live="polite"></div>

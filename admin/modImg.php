@@ -16,8 +16,9 @@ $Imglist = mysqli_fetch_array($resImg);
             <div class="card-body">
                 <h4 class="header-title mb-3 size_18">修改相册—— ID：<?php echo $Imglist['id'] ?></h4>
 
-                <form class="needs-validation" action="ImgUpdaPost.php" method="post" onsubmit="return check()"
+                <form class="needs-validation" action="ImgUpdaPost.php?return=album" method="post" onsubmit="return check()"
                       novalidate>
+                    <input type="hidden" name="csrf" value="<?= htmlspecialchars($_SESSION['album_csrf'] ??= bin2hex(random_bytes(32)), ENT_QUOTES, 'UTF-8') ?>">
                     <div class="form-group mb-3">
                         <label for="validationCustom01">日期</label>
                         <input class="form-control col-sm-4" id="example-date" type="date" name="imgDatd" class="form-control" placeholder="日期" value="<?php echo $Imglist['imgDatd'] ?>" required>
@@ -30,11 +31,11 @@ $Imglist = mysqli_fetch_array($resImg);
 
                     <div class="form-group mb-3" id="img_url">
                         <label for="validationCustom01">图片URL</label>
-                        <input type="text" name="imgUrl" class="form-control" placeholder="请输入图片URL地址" value="<?php echo $Imglist['imgUrl'] ?>" required>
+                        <input type="text" name="imgUrl" class="form-control" placeholder="请输入图片URL地址" value="<?= htmlspecialchars((string) $Imglist['imgUrl'], ENT_QUOTES, 'UTF-8', false) ?>" required>
                     </div>
                     <div class="form-group mb-3 text_right">
                         <input name="id" value="<?php echo $id ?>" type="hidden">
-                        <button class="btn btn-primary" type="button" id="ImgUpdaPost">新增相册</button>
+                        <button class="btn btn-primary" type="submit">保存相册</button>
                     </div>
                 </form>
 

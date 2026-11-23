@@ -3,7 +3,7 @@
     <script>
         $(function () {
             
-            $('.card, .card-b').click(function() {
+            $('.card, .card-b').not(':has([data-list-card])').click(function() {
                 var link = $(this).find('a').get(0);
                 if (link) {
                     link.click();

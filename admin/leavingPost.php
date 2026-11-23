@@ -36,7 +36,7 @@ if (!$_COOKIE["KiCookie"]) {
                     $result = $stmt->execute();
                     if (!$result)
                         echo "错误信息：" . $stmt->error;
-                    $stmt->fetch();
+                    $stmt->close();
 
                 } else {
                     echo "3";
@@ -49,8 +49,8 @@ if (!$_COOKIE["KiCookie"]) {
         }
 
         if ($result) {
-            echo "1";
             setcookie("KiCookie", $Filter_IP, time() + 3600 * 24);
+            echo "1";
         } else {
             echo "0";
         }

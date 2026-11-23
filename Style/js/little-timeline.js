@@ -233,6 +233,47 @@
         if (feed) feed.dispatchEvent(new CustomEvent('motion:refresh', { bubbles: true }));
     }
 
+    function placePost(feed, item) {
+        const previous = document.getElementById(item.id);
+        if (previous) previous.remove();
+        const cursorOf = node => JSON.parse(node.querySelector('.love-post__data').textContent).cursor;
+        const [date, id] = cursorOf(item);
+        const followsItem = node => {
+            const [otherDate, otherId] = cursorOf(node);
+            return date > otherDate || (date === otherDate && id > otherId);
+        };
+        const next = feed.lastElementChild && followsItem(feed.lastElementChild)
+            ? Array.from(feed.children).find(followsItem) : null;
+        feed.insertBefore(item, next || null);
+    }
+
+    document.addEventListener('entry:changed', event => {
+        const page = event.target.closest('.love-page');
+        if (!page) return;
+        const feed = page.querySelector('.love-timeline');
+        const {id, row} = event.detail;
+        if (row) placePost(feed, row);
+        else document.getElementById('moment-' + id)?.remove();
+        const empty = page.querySelector('.love-page__empty');
+        const end = page.querySelector('.love-page__end');
+        if (feed.children.length) {
+            empty?.remove();
+            if (!end && !page.dataset.autoOpen && !page.querySelector('.love-page__load')) {
+                const label = document.createElement('p');
+                label.className = 'love-page__end';
+                label.textContent = '故事从这里开始';
+                page.append(label);
+            }
+        } else if (!empty && !page.querySelector('.love-page__load')) {
+            end?.remove();
+            const label = document.createElement('p');
+            label.className = 'love-page__empty';
+            label.textContent = page.dataset.autoOpen ? '这条记录暂时找不到了。' : '故事从这里开始，期待我们的第一条记录。';
+            feed.after(label);
+        }
+        preparePosts();
+    });
+
     async function loadEarlier() {
         const button = document.querySelector('.love-page__load');
         const feed = document.querySelector('.love-timeline');
@@ -247,7 +288,11 @@
             const data = await response.json();
             if (!response.ok || typeof data.html !== 'string') throw new Error('加载失败');
             if (!feed.isConnected) return;
-            feed.insertAdjacentHTML('beforeend', data.html);
+            const batch = document.createElement('template');
+            batch.innerHTML = data.html;
+            for (const item of Array.from(batch.content.children)) {
+                if (!document.getElementById(item.id)) placePost(feed, item);
+            }
             preparePosts(); status.textContent = '';
             if (data.hasMore) button.dataset.cursor = JSON.stringify(data.cursor);
             else {
@@ -314,7 +359,7 @@
         const opener = event.target.closest('[data-open-record]');
         if (opener) { event.preventDefault(); event.stopPropagation(); openRecord(opener.dataset.openRecord, Number(opener.dataset.photoIndex) || 0); return; }
         const post = event.target.closest('.love-post');
-        if (post && !event.target.closest('a,button') && !window.getSelection().toString()) { openRecord(post.dataset.record, 0); return; }
+        if (post && !event.target.closest('a,button,[data-list-menu]') && !window.getSelection().toString()) { openRecord(post.dataset.record, 0); return; }
         if (event.target.closest('.love-page__load')) loadEarlier();
     }, true);
     document.addEventListener('keydown', event => {

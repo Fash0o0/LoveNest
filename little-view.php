@@ -1,8 +1,9 @@
 <?php
 declare(strict_types=1);
 require_once __DIR__ . '/little-service.php';
+require_once __DIR__ . '/couple/view.php';
 
-function little_card(array $post): void
+function little_card(array $post, bool $canEdit = false): void
 {
     $id = (int) $post['id'];
     $visible = array_slice($post['images'], 0, 9);
@@ -27,6 +28,9 @@ function little_card(array $post): void
                         </button>
                     <?php endforeach; ?>
                 </div>
+            <?php endif; ?>
+            <?php if ($canEdit): ?>
+                <div class="love-post__actions"><?php coupleItemMenu('moment', $id, '点滴操作'); ?></div>
             <?php endif; ?>
             <script type="application/json" class="love-post__data"><?= json_encode($post, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE) ?></script>
         </div>

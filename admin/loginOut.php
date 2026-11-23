@@ -1,4 +1,5 @@
 <?php
 session_start();
-session_destroy();
+unset($_SESSION['loginadmin']);
+session_regenerate_id(true);
 header("Location:login.php");

@@ -24,6 +24,13 @@ $progress_percent = $row_count > 0 ? (int) round($completed_count / $row_count *
             <div class="row central central-800">
                 <div class="card col-lg-12 col-md-12 col-sm-12 col-sm-x-12">
                     <section class="list_texts list-card <?php if ($text['Animation'] == "1") { ?>animated fadeInUp delay-03s<?php } ?>" data-list-card aria-labelledby="list-card-title">
+                        <?php if ($member): ?>
+                            <svg class="list-icon-definitions" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                                <symbol id="list-icon-add" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+                                <symbol id="list-icon-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+                                <symbol id="list-icon-confirm" viewBox="0 0 24 24"><path d="m5 12 4 4 10-10"/></symbol>
+                            </svg>
+                        <?php endif; ?>
                         <header class="list-card__header">
                             <div class="list-card__intro">
                                 <span class="list-card__eyebrow">恋爱清单</span>
@@ -42,57 +49,28 @@ $progress_percent = $row_count > 0 ? (int) round($completed_count / $row_count *
                                     <div class="list-card__progress-track" aria-hidden="true"><span></span></div>
                                 </div>
                             </div>
-                            <div class="list-filters" role="radiogroup" aria-label="筛选清单事项">
-                                <button type="button" class="list-filter" data-list-filter="all" role="radio" aria-checked="true" tabindex="0">全部</button>
-                                <button type="button" class="list-filter" data-list-filter="completed" role="radio" aria-checked="false" tabindex="-1">已完成</button>
-                                <button type="button" class="list-filter" data-list-filter="pending" role="radio" aria-checked="false" tabindex="-1">未完成</button>
+                            <div class="list-card__controls">
+                                <?php if ($member): ?>
+                                    <button type="button" class="list-icon-button" data-editor="/couple-edit.php?kind=list"
+                                        aria-label="新增事项" title="新增事项" aria-haspopup="dialog">
+                                        <svg aria-hidden="true"><use href="#list-icon-add"/></svg>
+                                    </button>
+                                <?php endif; ?>
+                                <div class="list-filters" role="radiogroup" aria-label="筛选清单事项">
+                                    <button type="button" class="list-filter" data-list-filter="all" role="radio" aria-checked="true" tabindex="0">全部</button>
+                                    <button type="button" class="list-filter" data-list-filter="completed" role="radio" aria-checked="false" tabindex="-1">已完成</button>
+                                    <button type="button" class="list-filter" data-list-filter="pending" role="radio" aria-checked="false" tabindex="-1">未完成</button>
+                                </div>
                             </div>
                         </header>
+                        <?php coupleNotice(); ?>
+                        <?php if ($member): ?>
+                            <p class="list-action-notice" data-entry-notice role="status"></p>
+                        <?php endif; ?>
                         <ul class="list-items">
-                            <?php foreach ($list_rows as $list):
-                                $status = ((string) $list['icon'] === '1') ? 'completed' : 'pending';
-                                $eventName = htmlspecialchars((string) $list['eventname'], ENT_QUOTES, 'UTF-8', false);
-                                $imageUrl = trim((string) ($list['imgurl'] ?? ''));
-                                $hasImage = $imageUrl !== '' && $imageUrl !== '0';
-                                $attachmentId = 'list-attachment-' . (int) $list['id'];
-                                ?>
-                                <li class="list-item" data-list-item data-status="<?php echo $status; ?>">
-                                    <?php if ($hasImage): ?>
-                                    <button type="button" class="list-item__summary" data-list-expand
-                                        aria-label="展开“<?php echo $eventName; ?>”的附件"
-                                        aria-expanded="false" aria-controls="<?php echo $attachmentId; ?>">
-                                    <?php else: ?>
-                                    <div class="list-item__summary">
-                                    <?php endif; ?>
-                                        <span class="list-item__status list-item__status--<?php echo $status; ?>" role="img"
-                                            aria-label="<?php echo $status === 'completed' ? '已完成' : '未完成'; ?>">
-                                            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                                                <?php if ($status === 'completed'): ?>
-                                                    <path d="m6 12 4 4 8-8" />
-                                                <?php else: ?>
-                                                    <circle cx="12" cy="12" r="7" />
-                                                <?php endif; ?>
-                                            </svg>
-                                        </span>
-                                        <span class="list-item__title"><?php echo $eventName; ?></span>
-                                        <?php if ($hasImage): ?>
-                                            <svg class="list-item__chevron" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6" /></svg>
-                                        <?php endif; ?>
-                                        <?php if ($hasImage): ?>
-                                    </button>
-                                        <?php else: ?>
-                                    </div>
-                                        <?php endif; ?>
-                                    <?php if ($hasImage): ?>
-                                    <div class="list-item__attachment" id="<?php echo $attachmentId; ?>" hidden>
-                                        <div class="list-item__attachment-content">
-                                        <img class="spotlight" data-list-image="<?php echo htmlspecialchars($imageUrl, ENT_QUOTES, 'UTF-8', false); ?>"
-                                            alt="<?php echo $eventName; ?>" loading="lazy" decoding="async">
-                                        </div>
-                                    </div>
-                                    <?php endif; ?>
-                                </li>
-                            <?php endforeach; ?>
+                            <?php foreach ($list_rows as $list) {
+                                require __DIR__ . '/couple/list-item.php';
+                            } ?>
                         </ul>
                         <p class="list-empty" data-list-empty role="status"<?php if ($row_count > 0): ?> hidden<?php endif; ?>><?php echo $row_count > 0 ? '没有符合条件的事项' : '还没有清单事项，先写下想和对方一起完成的事吧。'; ?></p>
                     </section>
@@ -164,7 +142,11 @@ $progress_percent = $row_count > 0 ? (int) round($completed_count / $row_count *
                                 }, 380);
                             }
                         }
-                        else closeAttachment(item, true);
+                        else {
+                            closeAttachment(item, true);
+                            var menu = item.querySelector('[data-list-menu][open]');
+                            if (menu) menu.open = false;
+                        }
                     });
                     filters.forEach(function (button) {
                         var selected = button.dataset.listFilter === filter;
@@ -200,15 +182,36 @@ $progress_percent = $row_count > 0 ? (int) round($completed_count / $row_count *
                     });
                 });
 
-                card.querySelectorAll('[data-list-expand]').forEach(function (button) {
-                    button.addEventListener('click', function () {
+                card.addEventListener('click', function (event) {
+                        var button = event.target.closest('[data-list-expand]');
+                        if (!button) return;
                         var expanded = button.getAttribute('aria-expanded') === 'true';
                         var selectedItem = button.closest('[data-list-item]');
                         items.forEach(function (item) {
                             if (item !== selectedItem) closeAttachment(item, false);
                         });
                         setAttachmentExpanded(selectedItem, !expanded, false);
-                    });
+                });
+                card.addEventListener('entry:changed', function (event) {
+                    var previous = card.querySelector('#item-' + event.detail.id);
+                    var updated = event.detail.row;
+                    var replacing = previous && updated && previous !== updated;
+                    var expanded = replacing && previous.querySelector('[aria-expanded="true"]');
+                    if (replacing) previous.replaceWith(updated);
+                    else if (previous && !updated) previous.remove();
+                    else if (!previous && updated) card.querySelector('.list-items').prepend(updated);
+                    items = Array.from(card.querySelectorAll('[data-list-item]'));
+                    var completed = items.filter(item => item.dataset.status === 'completed').length;
+                    var progress = card.querySelector('[data-list-progress]');
+                    var percentage = items.length ? Math.round(completed * 100 / items.length) : 0;
+                    progress.dataset.completed = completed;
+                    progress.dataset.total = items.length;
+                    progress.style.setProperty('--list-progress', percentage + '%');
+                    progress.setAttribute('aria-valuenow', percentage);
+                    progress.setAttribute('aria-valuetext', '已完成 ' + completed + ' 项，共 ' + items.length + ' 项');
+                    progress.querySelector('strong').textContent = completed + ' / ' + items.length + ' 已完成';
+                    applyFilter(currentFilter);
+                    if (expanded && updated && !updated.hidden) setAttachmentExpanded(updated, true, true);
                 });
                 window.addEventListener('resize', function () {
                     var active = card.querySelector('[data-list-filter][aria-checked="true"]');

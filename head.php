@@ -1,3 +1,8 @@
+<?php
+require_once __DIR__ . '/couple/view.php';
+coupleSession();
+header('Cache-Control: private, no-store');
+?>
 <!--
  * @Version：Like Girl 5.2.0
  * @Author: Ki.
@@ -28,6 +33,7 @@ if (mysqli_num_rows($result)) {
     $diy = mysqli_fetch_array($result);
 }
 
+$member = coupleMember($connect);
 $copy = $text['Copyright'];
 $icp = $text['icp'];
 $Animation = $text['Animation'];
@@ -153,6 +159,10 @@ if ($backgroundImage === '/Style/img/Cover.webp' || $backgroundImage === 'Style/
 <link rel="stylesheet" href="Style/css/motion.css?v=<?php echo filemtime(__DIR__ . '/Style/css/motion.css'); ?>">
 <link rel="stylesheet" href="Style/css/little-timeline.css?v=<?php echo filemtime(__DIR__ . '/Style/css/little-timeline.css'); ?>">
 <link rel="stylesheet" href="Style/css/weather.css?v=<?php echo filemtime(__DIR__ . '/Style/css/weather.css'); ?>">
+<link rel="stylesheet" href="/Style/css/couple.css?v=<?= filemtime(__DIR__ . '/Style/css/couple.css') ?>">
+<link rel="stylesheet" href="/Style/css/photo-picker.css?v=<?= filemtime(__DIR__ . '/Style/css/photo-picker.css') ?>">
+<script src="/Style/js/account.js?v=<?= filemtime(__DIR__ . '/Style/js/account.js') ?>" defer></script>
+<script src="/Style/js/couple-actions.js?v=<?= filemtime(__DIR__ . '/Style/js/couple-actions.js') ?>" defer></script>
 <script src="../Style/Font/font_leav/iconfont.js"></script>
 <script src="../Style/Font/font_leav/iconfont.js"></script>
 <script src="../Botui/botui.min.js"></script>
@@ -172,7 +182,7 @@ echo htmlspecialchars_decode($diy['headCon'], ENT_QUOTES);
 if ($diy['Pjaxkg'] == "1"):
     ?>
     <script>
-        $(document).pjax('a[target!=_blank]', '#pjax-container', { fragment: '#pjax-container', timeout: 15000 });
+        $(document).pjax('a[target!=_blank]:not([data-no-pjax])', '#pjax-container', { fragment: '#pjax-container', timeout: 15000 });
         $(document).on('pjax:send', function () {
             NProgress.start();
         });
@@ -185,7 +195,7 @@ if ($diy['Pjaxkg'] == "1"):
                 strictLazyMode: false,
                 useErrorImagePlaceholder: "https://img.gejiba.com/images/dbc7f2562e051afc3c39f916689ba5f0.png"
             })
-            $('.card, .card-b').click(function() {
+            $('.card, .card-b').not(':has([data-list-card])').click(function() {
                 var link = $(this).find('a').get(0);
                 if (link) {
                     link.click();
@@ -217,8 +227,11 @@ if ($diy['Pjaxkg'] == "1"):
             <h1><a class="alogo" href="index.php"><?php echo $text['logo'] ?></a></h1>
             <span class="timeline-year-indicator" aria-live="polite" aria-atomic="true" aria-hidden="true"></span>
         </div>
+        <div class="header-end">
         <div class="word">
             <span class="wenan"><?php echo $text['writing'] ?></span>
+        </div>
+        <?php if ($member || coupleReady($connect)) coupleAccountControl($member, $text, coupleReturnPage($_SERVER['REQUEST_URI'] ?? '/')); ?>
         </div>
     </div>
 </div>

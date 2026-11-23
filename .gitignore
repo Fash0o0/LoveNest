@@ -39,3 +39,8 @@ weather-usage.json*
 *.gz
 *.bak
 *.original
+# Local update packages
+/updates/
+
+# Local tests
+/tests/

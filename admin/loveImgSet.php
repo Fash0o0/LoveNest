@@ -53,7 +53,7 @@ $resImg = mysqli_query($connect, $loveImg);
                                         <i class=" mdi mdi-clipboard-text-play-outline mr-1"></i>修改
                                     </button>
                                 </a>
-                                <a href="#" class="album-delete" data-id="<?php echo (int) $list['id']; ?>" data-description="<?php echo $list['imgText']; ?>">
+                                <a href="/couple-delete.php?scope=admin&amp;kind=album&amp;id=<?= (int) $list['id'] ?>">
                                     <button type="button" class="btn btn-danger btn-rounded">
                                         <i class=" mdi mdi-delete-empty mr-1"></i>删除
                                     </button>
@@ -71,21 +71,6 @@ $resImg = mysqli_query($connect, $loveImg);
 </div>
 
 
-<script>
-    function del(id, imgText) {
-        if (confirm('您确认要删除描述为 ' + imgText + ' 的相册图片吗')) {
-            location.href = 'delImg.php?id=' + encodeURIComponent(id) + '&imgText=' + encodeURIComponent(imgText);
-        }
-    }
-
-    document.querySelectorAll('.album-delete').forEach(function (link) {
-        link.addEventListener('click', function (event) {
-            event.preventDefault();
-            del(link.dataset.id, link.dataset.description);
-        });
-    });
-
-</script>
 <?php
 include_once 'Footer.php';
 ?>

@@ -1,4 +1,7 @@
 Options -Indexes
+<FilesMatch "(?i)^ln-managed-">
+    Require all denied
+</FilesMatch>
 <FilesMatch "(?i)\.(php[0-9]*|phtml|phar|cgi|pl|py|sh|shtml)(\.|$)">
     Require all denied
 </FilesMatch>

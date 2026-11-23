@@ -1,4 +1,5 @@
 <?php
+require_once dirname(__DIR__) . '/couple/content.php';
 function albumFailure($message, $status = 400)
 {
     http_response_code($status);
@@ -7,28 +8,18 @@ function albumFailure($message, $status = 400)
     exit;
 }
 
-function albumAuthorizeRequest()
+function albumAuthorizeRequest(bool $admin = true): mysqli
 {
-    if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-        header('Allow: POST');
-        albumFailure('请使用上传或保存按钮提交。', 405);
-    }
-    if (empty($_SESSION['loginadmin']) || !is_string($_SESSION['loginadmin'])) {
-        albumFailure('登录已失效，请重新登录后台。', 401);
-    }
-    if (empty($_SESSION['album_csrf']) || !isset($_POST['csrf']) ||
-        !is_string($_POST['csrf']) || !hash_equals($_SESSION['album_csrf'], $_POST['csrf'])) {
-        albumFailure('页面已失效，请刷新后重试。', 403);
-    }
+    coupleSession();
     require __DIR__ . '/connect.php';
-    $stmt = $connect->prepare('SELECT id FROM login WHERE user = ? LIMIT 1');
-    $stmt->bind_param('s', $_SESSION['loginadmin']);
-    $stmt->execute();
-    $stmt->store_result();
-    if ($stmt->num_rows !== 1) {
-        albumFailure('登录已失效，请重新登录后台。', 401);
+    try {
+        coupleCheckPost();
+        coupleRequireReady($connect);
+        coupleContentPermission($connect, 'lovelist', [], $admin);
+    } catch (Throwable $error) {
+        [$status, $message] = coupleError($error);
+        albumFailure($message, $status);
     }
-    $stmt->close();
     return $connect;
 }
 
@@ -48,17 +39,4 @@ function albumMetadata()
         albumFailure('请填写1至25个字符的图片描述。');
     }
     return array($date, $description);
-}
-
-function albumFilename($description)
-{
-    $name = preg_replace('/[^\p{L}\p{N}\p{M}_-]+/u', '-', $description);
-    $name = trim($name, '-_');
-    if ($name === '') {
-        albumFailure('图片描述至少需要包含一个文字或数字，才能作为文件名。');
-    }
-    if (preg_match('/^(CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9])$/i', $name)) {
-        $name = '照片-' . $name;
-    }
-    return $name;
 }

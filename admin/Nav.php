@@ -60,6 +60,7 @@ if (mysqli_num_rows($result)) {
     <link href="/admin/assets/css/icons.min.css" rel="stylesheet" type="text/css" />
     <link href="/admin/assets/css/app.min.css" rel="stylesheet" type="text/css" />
     <link href="/Style/css/loading.css" rel="stylesheet">
+    <link rel="stylesheet" href="/Style/css/photo-picker.css?v=<?= filemtime(dirname(__DIR__) . '/Style/css/photo-picker.css') ?>">
     <link href="../Style/toastr/toastr.css" rel="stylesheet">
 </head>
 
@@ -154,6 +155,10 @@ if (mysqli_num_rows($result)) {
                         </a>
 
                         <!-- item-->
+                        <a href="/admin/couple.php" class="dropdown-item notify-item">
+                            <i class="mdi mdi-account-multiple mr-1"></i>
+                            <span>情侣账号与照片</span>
+                        </a>
                         <a href="loginOut.php" class="dropdown-item notify-item">
                             <i class="mdi mdi-account-edit mr-1"></i>
                             <span>退出登录</span>

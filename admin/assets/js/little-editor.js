@@ -34,7 +34,7 @@
             figure.append(actions); list.append(figure);
         });
     }
-    function setBusy(value) { busy = value; choose.disabled = save.disabled = value; render(); }
+    function setBusy(value) { busy = value; form.setAttribute('aria-busy', String(value)); choose.disabled = save.disabled = value; render(); }
     function compress(file) {
         return new Promise((resolve, reject) => {
             if (!['image/jpeg','image/png','image/webp'].includes(file.type)) return reject(new Error('请选择JPG、PNG或WebP照片。'));
@@ -68,7 +68,8 @@
                     const stem = /[\p{L}\p{N}]/u.test(description) ? Array.from(description).slice(0, 16).join('') : '点滴照片';
                     const suffix = Array.from(crypto.getRandomValues(new Uint8Array(4)), value => value.toString(16).padStart(2, '0')).join('');
                     data.append('csrf', form.elements.csrf.value); data.append('imgDatd', archiveDate); data.append('imgText', stem + '-' + suffix); data.append('photo', blob, 'photo.webp');
-                    const response = await fetch('albumUpload.php', { method: 'POST', body: data, credentials: 'same-origin' });
+                    if (form.dataset.member === '1') data.append('scope', 'member');
+                    const response = await fetch('/admin/albumUpload.php', { method: 'POST', body: data, credentials: 'same-origin' });
                     const result = await response.json();
                     if (!response.ok || !result.url) throw new Error(result.error || '上传失败');
                     photo.url = result.url; photo.state = 'ready'; photo.file = null;
@@ -98,9 +99,14 @@
         if (window.littleEditor) data.set('articletext', window.littleEditor.getHTML());
         setBusy(true); message('正在保存点滴…');
         try {
+            if (window.saveCouplePanel) {
+                await window.saveCouplePanel(form, data);
+                dirty = false;
+                return;
+            }
             const response = await fetch(form.action, { method: 'POST', body: data, credentials: 'same-origin' }); const text = await response.text();
             if (!response.ok || text.trim() !== '1') { let detail; try { detail = JSON.parse(text).error; } catch (_) {} throw new Error(detail || '保存失败，请检查登录状态后重试。'); }
-            dirty = false; window.location.assign('littleSet.php');
+            dirty = false; window.location.assign(form.dataset.return || '/admin/littleSet.php');
         } catch (error) { message(error.message, true); } finally { setBusy(false); }
     });
     window.addEventListener('beforeunload', event => { if (busy || dirty) { event.preventDefault(); event.returnValue = ''; } });

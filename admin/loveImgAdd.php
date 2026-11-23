@@ -26,6 +26,11 @@ $inv_date = date("Y-m-d");
                         <input id="album-description" name="imgText" type="text" class="form-control" placeholder="例如：一起去看海" maxlength="25" required>
                     </div>
 
+                    <div class="photo-picker">
+                    <?php
+                    require_once __DIR__ . '/photoPicker.php';
+                    photoPickerTrigger('album-upload', '添加一张回忆照片', '上传图片，或在下方粘贴图片链接');
+                    ?>
                     <div class="form-group mb-3" id="img_url">
                         <label for="album-url">图片URL</label>
                         <input id="album-url" type="text" name="imgUrl" class="form-control" placeholder="上传后自动填写，也可输入图片URL" required>
@@ -36,8 +41,8 @@ $inv_date = date("Y-m-d");
                     <div class="mb-3" id="album-preview-wrap" hidden>
                         <img id="album-preview" alt="上传照片预览" style="max-width:100%;max-height:320px;border-radius:8px;">
                     </div>
+                    </div>
                     <div class="form-group mb-3 text_right">
-                        <button class="btn btn-success mr-2" type="button" id="album-upload">上传照片</button>
                         <button class="btn btn-primary" type="submit" id="album-save">新增相册</button>
                     </div>
                 </form>
@@ -47,7 +52,7 @@ $inv_date = date("Y-m-d");
     </div> <!-- end col-->
 </div>
 
-<script src="assets/js/album-upload.js?v=1" defer></script>
+<script src="assets/js/album-upload.js?v=<?= filemtime(__DIR__ . '/assets/js/album-upload.js') ?>" defer></script>
 
 <?php
 include_once 'Footer.php';

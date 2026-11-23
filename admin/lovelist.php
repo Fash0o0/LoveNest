@@ -53,7 +53,7 @@ $reslist = mysqli_query($connect, $lovelist);
                                         <i class=" mdi mdi-clipboard-text-play-outline mr-1"></i>修改
                                     </button>
                                 </a>
-                                <a href="javascript:del(<?php echo $list['id']; ?>,'<?php echo $list['eventname']; ?>');">
+                                <a href="/couple-delete.php?scope=admin&amp;kind=list&amp;id=<?= (int) $list['id'] ?>">
                                     <button type="button" class="btn btn-danger btn-rounded">
                                         <i class=" mdi mdi-delete-empty mr-1"></i>删除
                                     </button>
@@ -71,14 +71,6 @@ $reslist = mysqli_query($connect, $lovelist);
 </div>
 
 
-<script>
-    function del(id, eventname) {
-        if (confirm('您确认要删除内容为 ' + eventname + ' 的事件吗')) {
-            location.href = 'dellist.php?id=' + id + '&title' + eventname;
-        }
-    }
-
-</script>
 <?php
 include_once 'Footer.php';
 ?>
