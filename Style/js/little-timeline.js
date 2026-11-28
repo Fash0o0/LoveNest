@@ -5,103 +5,122 @@
     let timelineCleanup = () => {};
     let refreshTimeline = () => {};
     let closingTimer;
-    let photoRequest = 0;
-    let displayedPhotoIndex = 0;
-    let pendingPhoto = null;
-    let finishPhotoSlide = null;
-    let slideTimer;
     const boundDialogs = new WeakSet();
-    let selected = null;
-    let photoIndex = 0;
     let returnFocus = null;
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
     const getDialog = () => document.getElementById('love-detail');
 
-    function resetPhotoSlide(dialog) {
-        ++photoRequest; pendingPhoto = null; finishPhotoSlide = null;
-        window.clearTimeout(slideTimer);
-        const track = dialog.querySelector('.love-detail__track');
-        const image = dialog.querySelector('.love-detail__image');
-        track.classList.remove('is-switching', 'is-slide-prev');
-        track.replaceChildren(image);
-        dialog.querySelector('.love-detail__stage').removeAttribute('aria-busy');
+    function openPhotos(post, index, trigger) {
+        window.openLovePhotos(post.images.map(url => ({
+            url, title: post.title, date: post.iso.slice(0, 10), description: post.excerpt,
+        })), index, trigger);
     }
 
-    function renderPhoto(photo) {
-        const { dialog, request, src, alt, index, animate } = photo;
-        if (request !== photoRequest || !dialog.open) return;
-        if (finishPhotoSlide) { pendingPhoto = photo; return; }
-        const image = dialog.querySelector('.love-detail__image');
-        const track = dialog.querySelector('.love-detail__track');
-        const stage = dialog.querySelector('.love-detail__stage');
-        const slide = animate && !reduced.matches && image.style.visibility !== 'hidden' && image.complete && image.naturalWidth > 0;
-        const outgoing = slide ? image.cloneNode() : null;
-        const previous = displayedPhotoIndex;
-        displayedPhotoIndex = index;
-        image.src = src; image.alt = alt; image.style.visibility = '';
-        if (!slide) { track.replaceChildren(image); stage.removeAttribute('aria-busy'); return; }
-        outgoing.className = 'love-detail__outgoing'; outgoing.alt = ''; outgoing.setAttribute('aria-hidden', 'true');
-        if (index < previous) track.replaceChildren(image, outgoing);
-        else track.replaceChildren(outgoing, image);
-        track.classList.toggle('is-slide-prev', index < previous);
-        void track.offsetWidth;
-        track.classList.add('is-switching');
-        function finish() {
-            if (finishPhotoSlide !== finish) return;
-            window.clearTimeout(slideTimer);
-            track.classList.remove('is-switching', 'is-slide-prev');
-            track.replaceChildren(image);
-            finishPhotoSlide = null;
-            if (request === photoRequest) stage.removeAttribute('aria-busy');
-            const queued = pendingPhoto; pendingPhoto = null;
-            if (queued) renderPhoto(queued);
+    function renderCarousel(dialog, record) {
+        const viewer = dialog.querySelector('.love-detail__viewer');
+        const strip = viewer.querySelector('.love-detail__strip');
+        const dots = viewer.querySelector('.love-detail__dots');
+        const previous = viewer.querySelector('.love-detail__prev');
+        const next = viewer.querySelector('.love-detail__next');
+        const position = viewer.querySelector('.love-detail__position');
+        let index = 0;
+        let swipe;
+        let ignoreClick = false;
+
+        function select(target) {
+            index = Math.max(0, Math.min(target, record.images.length - 1));
+            strip.style.setProperty('--slide-index', index);
+            for (let i = 0; i < strip.children.length; i++) {
+                strip.children[i].inert = i !== index;
+                const dot = dots.children[i];
+                if (i === index) dot.setAttribute('aria-current', 'true');
+                else dot.removeAttribute('aria-current');
+            }
+            const active = dots.children[index];
+            if (active && dots.scrollWidth > dots.clientWidth) {
+                dots.scrollLeft = active.offsetLeft - (dots.clientWidth - active.offsetWidth) / 2;
+            }
+            previous.disabled = index === 0;
+            next.disabled = index >= record.images.length - 1;
+            position.textContent = record.images.length ? (index + 1) + ' / ' + record.images.length : '';
         }
-        finishPhotoSlide = finish;
-        const duration = getComputedStyle(track).animationDuration.split(',')[0].trim();
-        const milliseconds = parseFloat(duration) * (duration.endsWith('ms') ? 1 : 1000);
-        slideTimer = window.setTimeout(finish, (milliseconds || 360) + 80);
+
+        strip.replaceChildren();
+        dots.replaceChildren();
+        record.images.forEach((url, number) => {
+            const slide = document.createElement('button');
+            slide.type = 'button';
+            slide.className = 'love-detail__slide';
+            slide.setAttribute('aria-label', '放大第 ' + (number + 1) + ' 张配图');
+            const image = document.createElement('img');
+            image.alt = '';
+            image.loading = number ? 'lazy' : 'eager';
+            image.draggable = false;
+            image.src = url;
+            slide.append(image);
+            slide.onclick = event => {
+                if (!ignoreClick || event.detail === 0) openPhotos(record, number, slide);
+                ignoreClick = false;
+            };
+            strip.append(slide);
+
+            const dot = document.createElement('button');
+            dot.type = 'button';
+            dot.setAttribute('aria-label', '切换到第 ' + (number + 1) + ' 张配图');
+            dot.onclick = () => select(number);
+            dots.append(dot);
+        });
+        previous.hidden = next.hidden = dots.hidden = record.images.length < 2;
+        previous.onclick = () => select(index - 1);
+        next.onclick = () => select(index + 1);
+        viewer.onkeydown = event => {
+            if (record.images.length < 2 || !['ArrowLeft', 'ArrowRight'].includes(event.key)) return;
+            event.preventDefault();
+            const wasOnSlide = event.target === strip.children[index];
+            select(index + (event.key === 'ArrowLeft' ? -1 : 1));
+            if (wasOnSlide) strip.children[index].focus({preventScroll: true});
+        };
+        strip.onpointerdown = event => {
+            ignoreClick = false;
+            if (record.images.length > 1 && event.pointerType === 'touch' && event.isPrimary) {
+                swipe = {id: event.pointerId, x: event.clientX, y: event.clientY};
+            }
+        };
+        strip.onpointermove = event => {
+            if (event.pointerId !== swipe?.id) return;
+            const dx = event.clientX - swipe.x;
+            if (Math.abs(dx) < 8 || Math.abs(dx) < Math.abs(event.clientY - swipe.y)) return;
+            strip.classList.add('is-swiping');
+            const atEnd = dx > 0 ? index === 0 : index === record.images.length - 1;
+            strip.style.setProperty('--slide-drag', (atEnd ? dx * .22 : dx) + 'px');
+        };
+        function endSwipe() {
+            swipe = null;
+            strip.classList.remove('is-swiping');
+            strip.style.removeProperty('--slide-drag');
+        }
+        strip.onpointercancel = endSwipe;
+        strip.onpointerup = event => {
+            if (event.pointerId !== swipe?.id) return;
+            const dx = event.clientX - swipe.x;
+            const dy = event.clientY - swipe.y;
+            ignoreClick = strip.classList.contains('is-swiping');
+            endSwipe();
+            if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+                ignoreClick = true;
+                select(index + (dx < 0 ? 1 : -1));
+            }
+        };
+        select(0);
     }
 
-    function selectPhoto(index, animate = true) {
-        const dialog = getDialog();
-        if (!dialog || !selected || !selected.images.length) return;
-        const nextIndex = Math.max(0, Math.min(index, selected.images.length - 1));
-        if (animate && nextIndex === photoIndex) return;
-        photoIndex = nextIndex;
-        pendingPhoto = null;
-        const request = ++photoRequest;
-        const image = dialog.querySelector('.love-detail__image');
-        const stage = dialog.querySelector('.love-detail__stage');
-        const src = selected.images[photoIndex];
-        const alt = selected.title + ' · 照片' + (photoIndex + 1);
-        stage.setAttribute('aria-busy', 'true');
-        dialog.querySelector('.love-detail__image-error').hidden = true;
-        const incoming = new Image();
-        incoming.onload = () => {
-            renderPhoto({ dialog, request, src, alt, index: nextIndex, animate });
-        };
-        incoming.onerror = () => {
-            if (request !== photoRequest || !dialog.open) return;
-            stage.removeAttribute('aria-busy'); image.style.visibility = 'hidden';
-            dialog.querySelector('.love-detail__image-error').hidden = false;
-        };
-        incoming.src = src;
-        dialog.querySelector('.love-detail__counter').textContent = (photoIndex + 1) + ' / ' + selected.images.length;
-        dialog.querySelector('.love-detail__prev').disabled = photoIndex === 0;
-        dialog.querySelector('.love-detail__next').disabled = photoIndex === selected.images.length - 1;
-        dialog.querySelectorAll('.love-detail__thumbs button').forEach((button, i) => button.setAttribute('aria-current', i === photoIndex ? 'true' : 'false'));
-        const current = dialog.querySelector('.love-detail__thumbs button[aria-current="true"]');
-        if (current) current.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: reduced.matches ? 'instant' : 'smooth' });
-    }
-
-    function openRecord(id, index) {
+    function openRecord(id) {
         const card = document.querySelector('.love-post[data-record="' + Number(id) + '"]');
         const dialog = getDialog();
         if (!card || !dialog) return;
-        resetPhotoSlide(dialog);
         window.clearTimeout(closingTimer);
         dialog.classList.remove('is-closing', 'is-opening');
-        selected = JSON.parse(card.querySelector('.love-post__data').textContent);
+        const selected = JSON.parse(card.querySelector('.love-post__data').textContent);
         returnFocus = document.activeElement;
         dialog.querySelector('#love-detail-title').textContent = selected.title;
         dialog.querySelector('.love-detail__author').textContent = selected.author;
@@ -110,25 +129,12 @@
         dialog.querySelector('.love-detail__avatar').src = selected.avatar;
         dialog.querySelector('.love-detail__body').innerHTML = selected.body;
         dialog.classList.toggle('is-text-only', !selected.images.length);
-        const thumbs = dialog.querySelector('.love-detail__thumbs');
-        thumbs.replaceChildren();
-        selected.images.forEach((src, i) => {
-            const button = document.createElement('button');
-            button.type = 'button';
-            button.setAttribute('aria-label', '查看第' + (i + 1) + '张照片');
-            const thumbnail = document.createElement('img');
-            thumbnail.src = src; thumbnail.alt = ''; thumbnail.loading = 'lazy';
-            button.append(thumbnail);
-            button.addEventListener('click', () => selectPhoto(i));
-            thumbs.append(button);
-        });
-        dialog.querySelector('.love-detail__image').style.visibility = 'hidden';
+        renderCarousel(dialog, selected);
         dialog.showModal();
         if (!reduced.matches) dialog.classList.add('is-opening');
         document.documentElement.classList.add('love-detail-open');
         dialog.querySelector('.love-detail__panel').scrollTop = 0;
         dialog.querySelector('.love-detail__content').scrollTop = 0;
-        selectPhoto(index || 0, false);
         dialog.querySelector('[data-detail-close]').focus({ preventScroll: true });
     }
 
@@ -318,7 +324,7 @@
         document.documentElement.classList.toggle('love-detail-open', dialog.open);
         const load = page.querySelector('.love-page__load');
         if (load && 'IntersectionObserver' in window) { feedObserver = new IntersectionObserver(entries => { if (entries.some(entry => entry.isIntersecting)) loadEarlier(); }, { rootMargin: '240px' }); feedObserver.observe(load); }
-        if (page.dataset.autoOpen) openRecord(page.dataset.autoOpen, 0);
+        if (page.dataset.autoOpen) openRecord(page.dataset.autoOpen);
     }
 
     function bindDialog(dialog) {
@@ -328,11 +334,10 @@
         dialog.addEventListener('close', () => {
             dialog.querySelectorAll('video').forEach(video => video.pause());
             if (dialog.open || dialog !== getDialog()) return;
-            window.clearTimeout(closingTimer); resetPhotoSlide(dialog);
+            window.clearTimeout(closingTimer);
             dialog.classList.remove('is-opening', 'is-closing');
             document.documentElement.classList.remove('love-detail-open');
             if (returnFocus && returnFocus.isConnected) returnFocus.focus({ preventScroll: true });
-            selected = null;
         });
         dialog.addEventListener('cancel', event => { event.preventDefault(); closeRecord(); });
         dialog.addEventListener('animationend', event => {
@@ -340,40 +345,29 @@
             if (event.animationName === 'love-detail-in') dialog.classList.remove('is-opening');
             if (event.animationName === 'love-detail-out') closeRecord(true);
         });
-        dialog.querySelector('.love-detail__track').addEventListener('animationend', event => {
-            if (event.target.classList.contains('love-detail__track') && finishPhotoSlide) finishPhotoSlide();
-        });
         dialog.addEventListener('click', event => { if (event.target === dialog) { const r = dialog.getBoundingClientRect(); if (event.clientX < r.left || event.clientX > r.right || event.clientY < r.top || event.clientY > r.bottom) closeRecord(); } });
         dialog.querySelector('[data-detail-close]').addEventListener('click', () => closeRecord());
-        dialog.querySelector('.love-detail__prev').addEventListener('click', () => selectPhoto(photoIndex - 1));
-        dialog.querySelector('.love-detail__next').addEventListener('click', () => selectPhoto(photoIndex + 1));
-        dialog.querySelector('.love-detail__image').addEventListener('error', () => { dialog.querySelector('.love-detail__image-error').hidden = false; });
-        let touch = null;
-        const stage = dialog.querySelector('.love-detail__stage');
-        stage.addEventListener('touchstart', event => { if (event.touches.length === 1) touch = { x: event.touches[0].clientX, y: event.touches[0].clientY }; }, { passive: true });
-        stage.addEventListener('touchend', event => { if (!touch) return; const dx = event.changedTouches[0].clientX - touch.x; const dy = event.changedTouches[0].clientY - touch.y; if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.5) selectPhoto(photoIndex + (dx < 0 ? 1 : -1)); touch = null; }, { passive: true });
     }
 
     document.addEventListener('click', event => {
         if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
         const opener = event.target.closest('[data-open-record]');
-        if (opener) { event.preventDefault(); event.stopPropagation(); openRecord(opener.dataset.openRecord, Number(opener.dataset.photoIndex) || 0); return; }
+        if (opener) {
+            event.preventDefault();
+            event.stopPropagation();
+            if ('photoIndex' in opener.dataset) {
+                const post = JSON.parse(opener.closest('.love-post').querySelector('.love-post__data').textContent);
+                openPhotos(post, Number(opener.dataset.photoIndex), opener);
+            } else openRecord(opener.dataset.openRecord);
+            return;
+        }
         const post = event.target.closest('.love-post');
-        if (post && !event.target.closest('a,button,[data-list-menu]') && !window.getSelection().toString()) { openRecord(post.dataset.record, 0); return; }
+        if (post && !event.target.closest('a,button,[data-list-menu]') && !window.getSelection().toString()) { openRecord(post.dataset.record); return; }
         if (event.target.closest('.love-page__load')) loadEarlier();
     }, true);
-    document.addEventListener('keydown', event => {
-        const dialog = getDialog();
-        if (!dialog || !dialog.open) return;
-        if (event.key === 'Escape') { event.preventDefault(); closeRecord(); }
-        if (event.target.closest('.love-detail__viewer') || event.target.matches('[data-detail-close]')) {
-            if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') { event.preventDefault(); selectPhoto(photoIndex + (event.key === 'ArrowLeft' ? -1 : 1)); }
-        }
-    });
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initialize); else initialize();
     function onMotionChange() {
         refreshTimeline();
-        if (reduced.matches && finishPhotoSlide) finishPhotoSlide();
         if (reduced.matches && getDialog()?.classList.contains('is-closing')) closeRecord(true);
     }
     if (reduced.addEventListener) reduced.addEventListener('change', onMotionChange);

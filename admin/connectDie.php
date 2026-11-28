@@ -28,6 +28,7 @@
     <!-- App css -->
     <link href="/admin/assets/css/icons.min.css" rel="stylesheet" type="text/css"/>
     <link href="/admin/assets/css/app.min.css" rel="stylesheet" type="text/css"/>
+    <link rel="stylesheet" href="/Style/css/motion.css?v=<?= filemtime(dirname(__DIR__) . '/Style/css/motion.css') ?>">
     <link href="/Style/css/loading.css" rel="stylesheet">
 </head>
 

@@ -10,13 +10,12 @@
                 }
             });
             
-            $('#MessageBtn').click(function() {
-                var targetOffset = $('#MessageArea').offset().top;
-                if ($(window).scrollTop() !== targetOffset) {
-                    $('html, body').animate({
-                        scrollTop: targetOffset
-                    }, 800);
-                }
+            $(document).off('click.messageShortcut').on('click.messageShortcut', '#MessageBtn', function() {
+                document.getElementById('QQ')?.focus({preventScroll: true});
+                document.getElementById('MessageArea')?.scrollIntoView({
+                    block: 'center',
+                    behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'
+                });
             });
             
 
@@ -26,29 +25,24 @@
             });
 
             
-            $(".love_img img,.lovelist img,.little_texts img").addClass("spotlight").each(function () {
-                this.onclick = function () {
-                    return hs.expand(this)
-                }
-                toastr.options = {
-                    "closeButton": true,
-                    "debug": false,
-                    "newestOnTop": false,
-                    "progressBar": true,
-                    "rtl": false,
-                    "positionClass": "toast-top-right",
-                    "preventDuplicates": false,
-                    "onclick": null,
-                    "showDuration": 300,
-                    "hideDuration": 1000,
-                    "timeOut": 5000,
-                    "extendedTimeOut": 1000,
-                    "showEasing": "swing",
-                    "hideEasing": "linear",
-                    "showMethod": "fadeIn",
-                    "hideMethod": "fadeOut"
-                };
-            });
+            toastr.options = {
+                "closeButton": true,
+                "debug": false,
+                "newestOnTop": false,
+                "progressBar": true,
+                "rtl": false,
+                "positionClass": "toast-top-right",
+                "preventDuplicates": false,
+                "onclick": null,
+                "showDuration": 300,
+                "hideDuration": 1000,
+                "timeOut": 5000,
+                "extendedTimeOut": 1000,
+                "showEasing": "swing",
+                "hideEasing": "linear",
+                "showMethod": "fadeIn",
+                "hideMethod": "fadeOut"
+            };
 
             window.onscroll = function () {
                 let scrollTop = document.documentElement.scrollTop || document.body.scrollTop;

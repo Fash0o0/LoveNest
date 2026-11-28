@@ -14,7 +14,7 @@ $batch = little_fetch($connect, [], $singleId);
         <?php coupleNotice(); ?>
         <?php if ($member): ?>
             <div class="entry-toolbar love-page__compose">
-                <button type="button" class="entry-button entry-button--primary" data-editor="/couple-edit.php?kind=moment"
+                <button type="button" class="entry-button entry-button--primary" data-glass data-editor="/couple-edit.php?kind=moment"
                     aria-label="写点滴" title="写点滴"></button>
                 <span data-entry-notice role="status"></span>
             </div>

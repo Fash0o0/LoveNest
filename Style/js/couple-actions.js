@@ -35,52 +35,6 @@
     }
 
     let active;
-    // Bend the background near the rounded rim and leave the center flat.
-    function prepareRimGlass(surface, filterId, cornerRadius) {
-        if (!surface || surface.style.getPropertyValue('--entry-rim-filter') ||
-            !window.chrome || !CSS.supports('backdrop-filter', 'url("#entry-lens")') ||
-            matchMedia('(prefers-reduced-transparency: reduce)').matches) return;
-        const width = surface.offsetWidth, height = surface.offsetHeight;
-        if (!width || !height) return;
-        const canvas = document.createElement('canvas');
-        canvas.width = width;
-        canvas.height = height;
-        const ctx = canvas.getContext('2d');
-        if (!ctx) return;
-        const map = ctx.createImageData(width, height);
-        const radius = Math.min(cornerRadius, width / 2, height / 2);
-        const rim = Math.min(8, radius), scale = 16;
-        for (let y = 0; y < height; y++) {
-            for (let x = 0; x < width; x++) {
-                const dx = x + .5 - Math.min(width - radius, Math.max(radius, x + .5));
-                const dy = y + .5 - Math.min(height - radius, Math.max(radius, y + .5));
-                const distance = Math.hypot(dx, dy);
-                const depth = radius - distance;
-                const slope = depth >= 0 && depth < rim ? 1 - depth / rim : 0;
-                const incident = Math.asin(slope);
-                const displacement = rim * Math.tan(incident - Math.asin(slope / 1.48));
-                const factor = distance ? displacement / distance / scale * 255 : 0;
-                const i = 4 * (y * width + x);
-                map.data.set([128 + dx * factor, 128 + dy * factor, 128, 255], i);
-            }
-        }
-        ctx.putImageData(map, 0, 0);
-        const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-        svg.classList.add('entry-lens-def');
-        svg.setAttribute('aria-hidden', 'true');
-        svg.innerHTML = '<defs><filter x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB"><feImage result="rim" preserveAspectRatio="none"/><feDisplacementMap in="SourceGraphic" in2="rim" scale="16" xChannelSelector="R" yChannelSelector="G"/></filter></defs>';
-        svg.querySelector('filter').id = filterId;
-        svg.querySelector('feImage').setAttribute('href', canvas.toDataURL());
-        surface.before(svg);
-        surface.style.setProperty('--entry-rim-filter', 'url("#' + filterId + '")');
-    }
-    function prepareComposerGlass() {
-        prepareRimGlass(document.querySelector('.love-page .entry-button--primary'), 'entry-composer-lens', Infinity);
-    }
-    prepareComposerGlass();
-    if (window.jQuery) window.jQuery(document).on('pjax:end', () => {
-        prepareComposerGlass();
-    });
     function element(tag, className, text) {
         const node = document.createElement(tag);
         if (className) node.className = className;
@@ -252,13 +206,6 @@
         button.title = label;
         return button;
     }
-
-    document.addEventListener('toggle', event => {
-        const menu = event.target;
-        if (!(menu instanceof HTMLDetailsElement) || !menu.matches('[data-list-menu][open]')) return;
-        const panel = menu.querySelector('.list-item__menu');
-        prepareRimGlass(panel, 'entry-lens-' + menu.closest('[data-list-item], .love-timeline__item').id, 12);
-    }, true);
 
     document.addEventListener('keydown', event => {
         if (event.defaultPrevented || event.key !== 'Escape') return;

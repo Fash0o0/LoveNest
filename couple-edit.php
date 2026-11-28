@@ -74,6 +74,7 @@ if ($embedded):
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="/Style/css/couple.css?v=<?= filemtime(__DIR__ . '/Style/css/couple.css') ?>">
 <link rel="stylesheet" href="/Style/css/photo-picker.css?v=<?= filemtime(__DIR__ . '/Style/css/photo-picker.css') ?>">
+<link rel="stylesheet" href="/Style/css/motion.css?v=<?= filemtime(__DIR__ . '/Style/css/motion.css') ?>">
 <script src="/Style/jquery/jquery.min.js"></script>
 <script src="/Style/js/couple-actions.js?v=<?= filemtime(__DIR__ . '/Style/js/couple-actions.js') ?>" defer></script>
 <?php else: include __DIR__ . '/head.php'; endif;

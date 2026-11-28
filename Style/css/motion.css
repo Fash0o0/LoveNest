@@ -1,11 +1,19 @@
-/* Shared motion layer: short, purposeful movement for the glass surfaces. */
+/* Shared interaction feedback and page entrances. */
 :root {
+  --soft-timing: 200ms ease-out;
+  --soft-card-y: -3px;
+  --soft-card-scale: 1.01;
+  --soft-card-shadow: 0 12px 24px rgba(34, 55, 77, .18);
+  --soft-button-y: -2px;
+  --soft-press-scale: .98;
+  --soft-link-color: #1d62c5;
+  --soft-field-border: #729fbd;
+  --soft-focus: #1d62c5;
   --motion-ease: cubic-bezier(.22, 1, .36, 1);
   --motion-surface: 260ms;
   --motion-reveal: 680ms;
   --motion-dialog-enter: 320ms;
   --motion-dialog-exit: 220ms;
-  --motion-photo: 360ms;
 }
 
 /* Replace the earlier card entrances so a finished animation cannot lock hover transforms. */
@@ -16,50 +24,67 @@
   animation: none;
 }
 
+/* Native and dynamically inserted buttons share the same feedback. */
+:is(.soft-lift-card, .soft-lift-button, :where(button, input:is([type="button"], [type="submit"], [type="reset"]), summary, a.btn[href])) {
+  --soft-translate: initial;
+  --soft-scale: initial;
+  --soft-button-highlight: initial;
+  translate: var(--soft-translate, var(--soft-rest-translate, none));
+  scale: var(--soft-scale, none);
+  transition: translate var(--soft-timing), scale var(--soft-timing), rotate var(--soft-timing),
+    box-shadow var(--soft-timing), background-color var(--soft-timing), color var(--soft-timing),
+    border-color var(--soft-timing), outline-color var(--soft-timing);
+}
+
+:where(a[href], .soft-feedback, input:not([type="hidden"], [type="file"], [type="button"], [type="submit"], [type="reset"]), select, textarea) {
+  transition: color var(--soft-timing), background-color var(--soft-timing), border-color var(--soft-timing);
+}
+
 @media (hover: hover) and (pointer: fine) {
-  #pjax-container .list-card {
-    transition: box-shadow 260ms ease, border-color 260ms ease;
+  .soft-lift-card:not(:disabled, .disabled, [aria-disabled="true"], [inert], [inert] *):hover:not(:has(.soft-lift-card:hover, button:hover, summary:hover)) {
+    --soft-translate: 0 calc(var(--soft-rest-y, 0px) + var(--soft-card-y));
+    --soft-scale: var(--soft-card-scale);
+    box-shadow: var(--soft-card-shadow);
   }
 
-  #pjax-container .card,
-  #pjax-container .card-b,
-  #pjax-container .weather-panel,
-  #pjax-container .home-weather__card,
-  #pjax-container .love-post,
-  #pjax-container .img_card {
-    transition: transform var(--motion-surface) var(--motion-ease), box-shadow var(--motion-surface) ease, border-color var(--motion-surface) ease;
+  :is(.soft-lift-button, :where(button, input:is([type="button"], [type="submit"], [type="reset"]), summary, a.btn[href])):not(.soft-lift-card, .soft-feedback, :disabled, .disabled, [aria-disabled="true"], [inert], [inert] *, :where([data-list-card] *)):hover {
+    --soft-translate: 0 var(--soft-button-y);
   }
 
-  #pjax-container .card:hover,
-  #pjax-container .card-b:hover,
-  #pjax-container .weather-panel:hover,
-  #pjax-container .home-weather__card:hover,
-  #pjax-container .love-post:hover,
-  #pjax-container .img_card:hover {
-    transform: translateY(-4px);
+  :is(.soft-lift-button, :where(button, input:is([type="button"], [type="submit"], [type="reset"]), summary)):not(.soft-lift-card, .soft-feedback, .btn, :disabled, .disabled, [aria-disabled="true"], [inert], [inert] *, :where([data-list-card] *)):hover {
+    --soft-button-highlight: var(--soft-button-bg, rgba(40, 120, 237, .08));
+    background-color: var(--soft-button-highlight);
   }
 
-  #pjax-container .weather-panel:hover,
-  #pjax-container .home-weather__card:hover,
-  #pjax-container .list-card:hover,
-  #pjax-container .love-post:hover {
-    box-shadow: 0 14px 32px rgba(43, 65, 96, .14), inset 0 1px 1px rgba(255, 255, 255, .95), inset 0 -1px 1px rgba(126, 158, 197, .2);
-    border-color: rgba(255, 255, 255, .95);
+  :where(a[href]:not(.soft-lift-button, .soft-lift-card, .soft-feedback, .btn, .disabled, [aria-disabled="true"], [inert], [inert] *)):hover {
+    color: var(--soft-link-color);
+  }
+
+  :is(input:not([type="hidden"], [type="file"], [type="button"], [type="submit"], [type="reset"], [type="checkbox"], [type="radio"], [type="range"], [type="color"]), select, textarea):not(:disabled, [readonly], [aria-disabled="true"], [inert], [inert] *):hover {
+    border-color: var(--soft-field-border);
   }
 }
 
-#pjax-container button:not(:disabled),
-#pjax-container summary,
-#pjax-container input[type="submit"],
-#pjax-container .tijiao {
-  transition: transform 160ms var(--motion-ease), color 180ms ease, background-color 180ms ease;
+:is(.soft-lift-card, .soft-lift-button, :where(button, input:is([type="button"], [type="submit"], [type="reset"]), summary, a.btn[href])):not(.soft-feedback, :disabled, .disabled, [aria-disabled="true"], [inert], [inert] *, :where([data-list-card] *)):active {
+  --soft-scale: var(--soft-press-scale);
 }
 
-#pjax-container button:not(:disabled):active,
-#pjax-container summary:active,
-#pjax-container input[type="submit"]:active,
-#pjax-container .tijiao:active {
-  transform: scale(.98);
+.soft-lift-card:has(.soft-lift-card:active, button:active, summary:active) {
+  scale: none;
+}
+
+:where(.soft-lift-card, .soft-lift-button, .soft-feedback, a[href], button, summary, input, select, textarea):focus-visible {
+  outline: 2px solid var(--soft-focus);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --soft-timing: 0ms ease-out; }
+
+  :is(.soft-lift-card, .soft-lift-button, :where(button, input, summary, a.btn[href])) {
+    translate: var(--soft-rest-translate, none);
+    scale: none;
+  }
 }
 
 /* Temporary properties are released after entry, restoring glass and hover. */
@@ -84,33 +109,6 @@
   #pjax-container .motion-reveal.is-revealed {
     animation: none;
     opacity: 1;
-    transform: none;
-  }
-
-  #pjax-container .card,
-  #pjax-container .card-b,
-  #pjax-container .weather-panel,
-  #pjax-container .home-weather__card,
-  #pjax-container .love-post,
-  #pjax-container .img_card,
-  #pjax-container input[type="submit"],
-  #pjax-container .tijiao,
-  #pjax-container .list-card,
-  #pjax-container button:not(:disabled),
-  #pjax-container summary {
-    transition: none;
-  }
-
-  #pjax-container button:not(:disabled):active,
-  #pjax-container summary:active,
-  #pjax-container input[type="submit"]:active,
-  #pjax-container .tijiao:active,
-  #pjax-container .card:hover,
-  #pjax-container .card-b:hover,
-  #pjax-container .weather-panel:hover,
-  #pjax-container .home-weather__card:hover,
-  #pjax-container .love-post:hover,
-  #pjax-container .img_card:hover {
     transform: none;
   }
 }

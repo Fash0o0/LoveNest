@@ -27,6 +27,7 @@
     <link href="/admin/assets/css/icons.min.css" rel="stylesheet" type="text/css"/>
     <link href="/admin/assets/css/app.min.css" rel="stylesheet" type="text/css"/>
     <link href="/Style/css/loading.css" rel="stylesheet">
+    <link rel="stylesheet" href="/Style/css/motion.css?v=<?= filemtime(dirname(__DIR__) . '/Style/css/motion.css') ?>">
 </head>
 
 <div id="Loadanimation" style="z-index:999999;">

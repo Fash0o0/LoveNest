@@ -15,12 +15,14 @@ $navigationItems = array(
 );
 ?>
 <nav class="site-nav" aria-label="主导航">
-    <button class="site-nav__toggle" type="button" aria-label="展开主导航" aria-expanded="true" aria-controls="site-nav-links" tabindex="-1" hidden></button>
+    <span class="site-nav__glass" data-glass aria-hidden="true"></span>
+    <button class="site-nav__toggle soft-feedback" type="button" aria-label="展开主导航" aria-expanded="true" aria-controls="site-nav-links" tabindex="-1" hidden></button>
     <div class="site-nav__links" id="site-nav-links">
+    <span class="site-nav__selection" aria-hidden="true"></span>
     <?php foreach ($navigationItems as $navigationItem):
         $navigationActive = $navigationPage === $navigationItem[0]; ?>
-        <a href="<?php echo $navigationItem[0]; ?>"
-            class="site-nav__item<?php echo $navigationActive ? ' is-active' : ''; ?>"
+        <a href="<?php echo $navigationItem[0]; ?>" draggable="false"
+            class="site-nav__item soft-feedback<?php echo $navigationActive ? ' is-active' : ''; ?>"
             aria-label="<?php echo $navigationItem[2]; ?>"<?php if ($navigationActive): ?> aria-current="page"<?php endif; ?>>
             <svg class="site-nav__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><?php echo $navigationItem[3]; ?></svg>
             <span class="site-nav__label"><?php echo $navigationItem[1]; ?></span>

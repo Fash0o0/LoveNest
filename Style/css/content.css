@@ -10,11 +10,6 @@ ul {
 a {
   text-decoration: none;
   color: #777;
-  transition: all .15s;
-}
-
-a:hover {
-  color: #10bbff;
 }
 
 :root {
@@ -123,13 +118,6 @@ a:hover {
   justify-content: space-around;
 }
 
-.card-wrap .card-b:hover {
-    box-shadow: 0 5px 20px #dad7d7cc;
-    cursor: url(../cur/hover.cur), pointer;
-    background: #f8f8f8;
-    border-color: transparent !important;
-}
-
 .header-wrap {
   width: 100%;
   height: 4.5rem;
@@ -139,11 +127,15 @@ a:hover {
   top: 0;
   left: 0;
   z-index: 1;
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  background: #ffffffb0;
-  color: #707070;
-  box-shadow: 0 2px 15px 0 rgb(115 111 111 / 10%);
+  color: #2f4056;
+}
+.header-wrap .header-glass {
+  position: absolute;
+  z-index: -1;
+  inset: -14px 0 0;
+  border-radius: 14px;
+  pointer-events: none;
+  background: rgba(237,244,252,.62);
 }
 
 .header-wrap .header {
@@ -339,23 +331,11 @@ a:hover {
   border: 1px solid rgba(208, 206, 206, 0.4) !important;
 }
 
-.card-wrap .row .card:hover {
-    box-shadow: 0 5px 20px #dad7d7cc;
-    cursor: url(../cur/hover.cur), pointer;
-    background: #f8f8f8;
-    border-color: transparent !important;
-}
-
 .card-wrap .row .card img {
   width: 5rem;
   height: 5rem;
   margin-right: 2rem;
   border-radius: 5rem;
-  transition: all .5s;
-}
-
-.card-wrap .row .card:hover img,.card-wrap .card-b:hover img{
-    transform: rotate(360deg);
 }
 
 .card-wrap .row .card .text {

@@ -10,7 +10,7 @@ $homeWeather = weather_get_all(['now', 'daily', 'warning']);
         $today = $person['daily']['daily'][0] ?? [];
         $warnings = $person['warning']['warning'] ?? [];
     ?>
-        <a class="home-weather__card weather-glass" href="weather.php?person=<?php echo weather_escape($key); ?>" aria-label="<?php echo weather_escape($profile['name'] . '所在地的天气，查看两个人的详细天气'); ?>">
+        <a class="home-weather__card weather-glass soft-lift-card" data-glass href="weather.php?person=<?php echo weather_escape($key); ?>" aria-label="<?php echo weather_escape($profile['name'] . '所在地的天气，查看两个人的详细天气'); ?>">
             <div class="weather-identity">
                 <img class="weather-avatar" src="<?php echo weather_escape($profile['avatar']); ?>" alt="<?php echo weather_escape($profile['name'] . '的头像'); ?>" width="44" height="44" loading="lazy">
                 <div><h2><?php echo weather_escape($profile['name']); ?></h2><p><?php echo weather_escape($person['location']['display']); ?></p></div>

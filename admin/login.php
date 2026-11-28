@@ -19,6 +19,7 @@
     <link href="/admin/assets/css/icons.min.css" rel="stylesheet" type="text/css"/>
     <link href="/admin/assets/css/app.min.css" rel="stylesheet" type="text/css"/>
     <link href="/Style/css/loading.css" rel="stylesheet">
+    <link rel="stylesheet" href="/Style/css/motion.css?v=<?= filemtime(dirname(__DIR__) . '/Style/css/motion.css') ?>">
 </head>
 
 <div id="Loadanimation" style="z-index:999999;">
@@ -44,17 +45,39 @@
 </script>
 
 <style>
+    .authentication-bg {
+        background: #f3f7fc;
+        color: #2f4056;
+        font-family: system-ui, sans-serif;
+    }
+
     .card {
-        border-radius: 15px;
+        border-radius: 24px;
+        background: #f8fbff;
+        overflow: hidden;
     }
 
     .card-header.pt-4.pb-4.text-center.bg-primary {
-        border-radius: 15px 15px 0 0;
+        border-radius: 24px 24px 0 0;
+        background-color: #1d62c5 !important;
     }
 
     .btn-primary {
-        padding: 10px 25px;
-        border-radius: 20px;
+        min-height: 44px;
+        padding: 8px 24px;
+        border-radius: 999px;
+        border-color: #1d62c5;
+        background: #1d62c5;
+    }
+
+    .btn-primary:hover {
+        border-color: #174fa1;
+        background: #174fa1;
+    }
+
+    .authentication-bg :is(input, button, a):focus-visible {
+        outline: 2px solid #1d62c5;
+        outline-offset: 3px;
     }
 </style>
 

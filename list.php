@@ -57,9 +57,9 @@ $progress_percent = $row_count > 0 ? (int) round($completed_count / $row_count *
                                     </button>
                                 <?php endif; ?>
                                 <div class="list-filters" role="radiogroup" aria-label="筛选清单事项">
-                                    <button type="button" class="list-filter" data-list-filter="all" role="radio" aria-checked="true" tabindex="0">全部</button>
-                                    <button type="button" class="list-filter" data-list-filter="completed" role="radio" aria-checked="false" tabindex="-1">已完成</button>
-                                    <button type="button" class="list-filter" data-list-filter="pending" role="radio" aria-checked="false" tabindex="-1">未完成</button>
+                                    <button type="button" class="list-filter soft-feedback" data-list-filter="all" role="radio" aria-checked="true" tabindex="0">全部</button>
+                                    <button type="button" class="list-filter soft-feedback" data-list-filter="completed" role="radio" aria-checked="false" tabindex="-1">已完成</button>
+                                    <button type="button" class="list-filter soft-feedback" data-list-filter="pending" role="radio" aria-checked="false" tabindex="-1">未完成</button>
                                 </div>
                             </div>
                         </header>

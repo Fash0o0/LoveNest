@@ -57,7 +57,7 @@ if ($backgroundImage === '/Style/img/Cover.webp' || $backgroundImage === 'Style/
 
     function setupVideoPlayer(video) {
         var videoContainer = $('<div class="video-container"></div>');
-        var playPauseBtn = $('<div class="play-pause-btn"></div>');
+        var playPauseBtn = $('<button type="button" class="play-pause-btn glass-control glass-media" data-glass aria-label="播放视频"></button>');
     
         var playPauseIcon = `
             <svg t="1730884474730" class="icon" viewBox="0 0 1024 1024" version="1.1" xmlns="http://www.w3.org/2000/svg"
@@ -151,17 +151,19 @@ if ($backgroundImage === '/Style/img/Cover.webp' || $backgroundImage === 'Style/
 <link rel="stylesheet" href="../Botui/botui.min.css">
 <link rel="stylesheet" href="../Botui/botui-theme-default.css">
 <link rel="stylesheet" href="../Style/Font/font_list/iconfont.css">
-<link rel="stylesheet" href="../Style/css/loveImg.css?LikeGirl=<?php echo $version ?>">
+<link rel="stylesheet" href="/Style/css/loveImg.css?v=<?= filemtime(__DIR__ . '/Style/css/loveImg.css') ?>">
 <link rel="stylesheet" href="../Style/css/list.css?v=<?php echo filemtime(__DIR__ . '/Style/css/list.css'); ?>">
 <link rel="stylesheet" href="../Style/toastr/toastr.css?LikeGirl=<?php echo $version ?>">
 <link rel="stylesheet" href="../Style/css/loadinglike.css?LikeGirl=<?php echo $version ?>">
 <link rel="stylesheet" href="Style/css/navigation.css?v=<?php echo filemtime(__DIR__ . '/Style/css/navigation.css'); ?>">
-<link rel="stylesheet" href="Style/css/motion.css?v=<?php echo filemtime(__DIR__ . '/Style/css/motion.css'); ?>">
 <link rel="stylesheet" href="Style/css/little-timeline.css?v=<?php echo filemtime(__DIR__ . '/Style/css/little-timeline.css'); ?>">
 <link rel="stylesheet" href="Style/css/weather.css?v=<?php echo filemtime(__DIR__ . '/Style/css/weather.css'); ?>">
 <link rel="stylesheet" href="/Style/css/couple.css?v=<?= filemtime(__DIR__ . '/Style/css/couple.css') ?>">
 <link rel="stylesheet" href="/Style/css/photo-picker.css?v=<?= filemtime(__DIR__ . '/Style/css/photo-picker.css') ?>">
+<link rel="stylesheet" href="/Style/css/motion.css?v=<?= filemtime(__DIR__ . '/Style/css/motion.css') ?>">
 <script src="/Style/js/account.js?v=<?= filemtime(__DIR__ . '/Style/js/account.js') ?>" defer></script>
+<script src="/Style/js/photo-viewer.js?v=<?= filemtime(__DIR__ . '/Style/js/photo-viewer.js') ?>" defer></script>
+<script src="/Style/js/liquid-glass.js?v=<?= filemtime(__DIR__ . '/Style/js/liquid-glass.js') ?>" defer></script>
 <script src="/Style/js/couple-actions.js?v=<?= filemtime(__DIR__ . '/Style/js/couple-actions.js') ?>" defer></script>
 <script src="../Style/Font/font_leav/iconfont.js"></script>
 <script src="../Style/Font/font_leav/iconfont.js"></script>
@@ -173,7 +175,6 @@ if ($backgroundImage === '/Style/img/Cover.webp' || $backgroundImage === 'Style/
 <script src="Style/js/motion.js?v=<?php echo filemtime(__DIR__ . '/Style/js/motion.js'); ?>" defer></script>
 <script src="Style/js/little-timeline.js?v=<?php echo filemtime(__DIR__ . '/Style/js/little-timeline.js'); ?>" defer></script>
 <script src="../Style/js/jquery.pjax.js" type="text/javascript"></script>
-<script src="../Style/pagelir/spotlight.bundle.js"></script>
 <script src="../Style/js/funlazy.min.js"></script>
 <script src="../Style/js/loading.js?LikeGirl=<?php echo $version ?>"></script>
 
@@ -187,7 +188,6 @@ if ($diy['Pjaxkg'] == "1"):
             NProgress.start();
         });
         $(document).on('pjax:complete', function () {
-            $(".love_img img,.lovelist img,.little_texts img").addClass("spotlight");
             NProgress.done();
             FunLazy({
                 placeholder: "Style/img/Loading2.gif",
@@ -222,6 +222,7 @@ if ($diy['Pjaxkg'] == "1"):
 <link href="../Style/css/nprogress.css?LikeGirl=<?php echo $version ?>" rel="stylesheet" type="text/css">
 <!-- 头部导航条 -->
 <div class="header-wrap">
+    <span class="header-glass glass-control" data-glass aria-hidden="true"></span>
     <div class="header">
         <div class="logo">
             <h1><a class="alogo" href="index.php"><?php echo $text['logo'] ?></a></h1>
@@ -285,7 +286,11 @@ if ($diy['Pjaxkg'] == "1"):
 
     .alogo {
         color: rgb(97 97 97);
-        transition: all 0.2s linear;
+        transition: color var(--soft-timing);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+        .alogo:hover { color: var(--soft-link-color); }
     }
 
     /* webkit, opera, IE9 （谷歌浏览器）*/

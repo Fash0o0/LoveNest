@@ -30,7 +30,7 @@ function coupleAccountControl(int $member, array $settings, string $return): voi
 {
     if (!$member) {
         ?>
-        <a class="account-login" data-no-pjax data-account-login href="/couple-login.php?return=<?= rawurlencode($return) ?>" aria-label="情侣登录">登录</a>
+        <a class="account-login glass-control soft-lift-button" data-glass data-no-pjax data-account-login href="/couple-login.php?return=<?= rawurlencode($return) ?>" aria-label="情侣登录">登录</a>
         <?php
         return;
     }
@@ -45,7 +45,7 @@ function coupleAccountControl(int $member, array $settings, string $return): voi
                 <?php if (ctype_digit($qq)): ?><img src="https://q1.qlogo.cn/g?b=qq&amp;nk=<?= $qq ?>&amp;s=100" alt="" onerror="this.hidden=true"><?php endif; ?>
             </span>
         </summary>
-        <div class="account-popover">
+        <div class="account-popover" data-glass>
             <strong><?= little_escape($name) ?></strong>
             <form action="/couple-login.php" method="post" data-account-logout>
                 <input type="hidden" name="csrf" value="<?= little_escape(coupleToken()) ?>">
@@ -65,7 +65,7 @@ function coupleItemMenu(string $kind, int $id, string $label): void
         <summary class="list-icon-button" aria-label="<?= little_escape($label) ?>" title="更多操作">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3"/></svg>
         </summary>
-        <div class="list-item__menu">
+        <div class="list-item__menu" data-glass>
             <button type="button" data-editor="/couple-edit.php?kind=<?= $kind ?>&amp;id=<?= $id ?>" aria-label="编辑" title="编辑">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5 4 4M4 20l4.5-1 11-11a2.8 2.8 0 0 0-4-4l-11 11L4 20Z"/></svg>
             </button>

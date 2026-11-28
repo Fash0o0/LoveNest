@@ -8,6 +8,31 @@
   --nav-clearance: 100px;
 }
 
+/* Optical layers sit behind their labels so text stays sharp. */
+.glass-control {
+  --glass-solid: #edf4fc;
+  border: 1px solid rgba(255,255,255,.56);
+  background: rgba(237,244,252,.48);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.78), 0 3px 12px rgba(28,44,65,.12);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: var(--glass-filter, blur(6px));
+}
+.glass-media {
+  --glass-solid: #253244;
+  background: rgba(24,32,43,.44);
+  color: white;
+  text-shadow: 0 1px 2px rgba(0,0,0,.9);
+}
+.glass-media svg { filter: drop-shadow(0 1px 1px rgba(0,0,0,.68)); }
+.glass-control:focus-visible { outline: 2px solid #1d62c5; outline-offset: 2px; }
+@media (prefers-reduced-transparency: reduce) {
+  .glass-control {
+    background: var(--glass-solid) !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+}
+
 html {
   scroll-padding-bottom: var(--nav-clearance);
 }
@@ -32,14 +57,13 @@ body {
   padding: 8px;
   border: 1px solid transparent;
   isolation: isolate;
-  font-family: "Noto Serif SC", "Microsoft YaHei", serif;
+  font-family: system-ui, sans-serif;
   /* Animate position only so the glass can sample the page throughout arrival. */
   animation: nav-arrive 850ms cubic-bezier(.22, 1, .36, 1) backwards;
 }
 
 /* A separate shell keeps text and icons undistorted while the glass contracts. */
-.site-nav::before {
-  content: "";
+.site-nav__glass {
   position: absolute;
   z-index: -1;
   box-sizing: border-box;
@@ -55,11 +79,12 @@ body {
   box-shadow: 0 10px 30px rgba(43, 65, 96, .12), 0 2px 6px rgba(43, 65, 96, .04), inset 0 1px 1px rgba(255, 255, 255, .95), inset 0 -1px 1px rgba(126, 158, 197, .18);
   outline: 1px solid rgba(88, 115, 150, .08);
   -webkit-backdrop-filter: blur(2px) saturate(170%);
-  backdrop-filter: blur(2px) saturate(170%);
+  backdrop-filter: var(--glass-filter, blur(0px)) blur(2px) saturate(170%);
   transition: width 500ms cubic-bezier(.22, 1, .36, 1), height 500ms cubic-bezier(.22, 1, .36, 1), box-shadow 500ms ease;
 }
 
 .site-nav__links {
+  position: relative;
   display: flex;
   align-items: center;
   gap: var(--nav-gap);
@@ -67,6 +92,22 @@ body {
   /* Show immediately on expansion so keyboard focus can enter synchronously. */
   transition: opacity 220ms ease;
 }
+.site-nav__selection {
+  display: none;
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #60aaff, var(--nav-active-bg) 70%, #2468dc);
+  box-shadow: 0 5px 16px var(--nav-active-shadow), inset 0 1px 0 rgba(255, 255, 255, .4);
+  pointer-events: none;
+  transform: translateX(var(--nav-pill-x, 0));
+  transition: transform 420ms cubic-bezier(.2, 1.25, .4, 1), width 420ms ease;
+}
+.site-nav__links.has-selection .site-nav__selection { display: block; }
+.site-nav__links.has-selection .site-nav__item.is-active { background: transparent; box-shadow: none; touch-action: pan-y; }
+.site-nav__links.is-dragging .site-nav__selection { transform: translateX(var(--nav-pill-x)) scaleX(1.08) scaleY(.96); transition: none; }
+.site-nav__links.is-dragging .site-nav__item { color: var(--nav-text); }
+.site-nav__links.is-dragging .site-nav__item.is-drag-target { color: white; }
 
 .site-nav.is-enhanced { pointer-events: none; }
 .site-nav.is-enhanced:not(.is-collapsed) { pointer-events: auto; }
@@ -80,7 +121,7 @@ body {
   height: 18px;
 }
 .site-nav.is-enhanced .site-nav__links { pointer-events: auto; }
-.site-nav.is-collapsed::before {
+.site-nav.is-collapsed .site-nav__glass {
   width: 40%;
   height: 9px;
   box-shadow: 0 3px 10px rgba(43, 65, 96, .14), inset 0 1px 1px rgba(255, 255, 255, .95);
@@ -144,19 +185,14 @@ body {
   line-height: 1.4;
   white-space: nowrap;
   text-decoration: none;
-  transition: color 220ms ease, background-color 220ms ease, box-shadow 220ms ease, transform 220ms cubic-bezier(.22, 1, .36, 1);
+  transition: color var(--soft-timing), background-color var(--soft-timing), box-shadow var(--soft-timing);
   -webkit-tap-highlight-color: transparent;
 }
 
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
   .site-nav .site-nav__item:hover {
     background: rgba(255, 255, 255, .48);
-    color: #1d62c5;
-    transform: translateY(-2px);
-  }
-
-  .site-nav__item:hover .site-nav__icon {
-    transform: translateY(-1px);
+    color: var(--soft-link-color);
   }
 }
 
@@ -183,15 +219,11 @@ body {
   pointer-events: none;
 }
 
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
   .site-nav__item.is-active:hover::after {
     transform: translateX(125%);
-    transition: transform 650ms ease;
+    transition: transform var(--soft-timing);
   }
-}
-
-.site-nav .site-nav__item:active {
-  transform: scale(.96);
 }
 
 .site-nav__icon {
@@ -199,7 +231,6 @@ body {
   width: 20px;
   height: 20px;
   fill: currentColor;
-  transition: transform 220ms cubic-bezier(.22, 1, .36, 1);
 }
 
 /* 当前项用白色图标标示，完整名称仍可被读屏识别。 */
@@ -223,18 +254,18 @@ body {
 
 /* 无背景模糊支持时保证文字清晰。 */
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .site-nav::before { background: rgba(247, 251, 255, .96); }
+  .site-nav__glass { background: rgba(247, 251, 255, .96); }
 }
 
 /* 首页保留原有 cover、头像和爱心，下方展示计时和双城天气。 */
 .is-home body {
-  background-color: #fff;
+  background-color: #f3f7fc;
   background-image: radial-gradient(#e9e9ee .7px, transparent .7px);
   background-size: 18px 18px;
 }
 
 .home-clock {
-  --stamp-ink: #252d3d;
+  --stamp-ink: #2f4056;
   --stamp-muted: #657991;
   --stamp-accent: #ee3e4c;
   box-sizing: border-box;
@@ -242,15 +273,12 @@ body {
   margin: 40px auto 32px;
   color: var(--stamp-ink);
   font-family: "Noto Serif SC", "Microsoft YaHei", serif;
-  /* 保持祖先层透明，让邮票的背景模糊能采样到页面内容。 */
 }
 
 .home-clock__stamp {
   padding: 16px;
-  background: linear-gradient(145deg, rgba(255, 255, 255, .5), rgba(255, 255, 255, .08) 48%, rgba(222, 236, 255, .18)), var(--nav-surface);
+  background: #eaf2fc;
   box-shadow: inset 0 1px 1px rgba(255, 255, 255, .95), inset 0 -1px 1px rgba(126, 158, 197, .18);
-  -webkit-backdrop-filter: blur(16px) saturate(170%);
-  backdrop-filter: blur(16px) saturate(170%);
   /* 四边连续镂空齿孔：保留纸边，透出页面背景。 */
   -webkit-mask: radial-gradient(circle at 10px 0, transparent 5px, #000 5.7px) 0 0 / 20px 100% repeat-x, radial-gradient(circle at 10px 100%, transparent 5px, #000 5.7px) 0 0 / 20px 100% repeat-x, radial-gradient(circle at 0 10px, transparent 5px, #000 5.7px) 0 0 / 100% 20px repeat-y, radial-gradient(circle at 100% 10px, transparent 5px, #000 5.7px) 0 0 / 100% 20px repeat-y;
   mask: radial-gradient(circle at 10px 0, transparent 5px, #000 5.7px) 0 0 / 20px 100% repeat-x, radial-gradient(circle at 10px 100%, transparent 5px, #000 5.7px) 0 0 / 20px 100% repeat-x, radial-gradient(circle at 0 10px, transparent 5px, #000 5.7px) 0 0 / 100% 20px repeat-y, radial-gradient(circle at 100% 10px, transparent 5px, #000 5.7px) 0 0 / 100% 20px repeat-y;
@@ -258,7 +286,6 @@ body {
   mask-composite: intersect;
 }
 
-/* 玻璃在齿孔外层统一模糊，内层延续导航栏的透光、高光和阴影。 */
 .home-clock__face {
   position: relative;
   box-sizing: border-box;
@@ -270,7 +297,7 @@ body {
   padding: 36px 42px;
   border: 1px solid rgba(255, 255, 255, .78);
   border-radius: 24px;
-  background: linear-gradient(145deg, rgba(255, 255, 255, .5), rgba(255, 255, 255, .08) 48%, rgba(222, 236, 255, .18)), var(--nav-surface);
+  background: #f8fbff;
   box-shadow: 0 10px 30px rgba(43, 65, 96, .12), 0 2px 6px rgba(43, 65, 96, .04), inset 0 1px 1px rgba(255, 255, 255, .95), inset 0 -1px 1px rgba(126, 158, 197, .18);
 }
 
@@ -405,10 +432,6 @@ body {
   letter-spacing: .12em;
 }
 
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .home-clock__stamp { background: rgba(247, 251, 255, .96); }
-}
-
 @media (max-width: 600px) {
   :root {
     --nav-clearance: 90px;
@@ -470,9 +493,18 @@ body {
   .home-clock__detail span { font-size: 9px; }
 }
 
+@media (prefers-reduced-transparency: reduce) {
+  .site-nav__glass, .site-nav.is-collapsed .site-nav__glass {
+    background: #edf4fc;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .site-nav::before,
+  .site-nav__glass,
   .site-nav__links,
+  .site-nav__selection,
   .site-nav.is-collapsed .site-nav__links,
   .site-nav,
   .site-nav .site-nav__item,
@@ -482,9 +514,8 @@ body {
     transition: none;
   }
 
-  .site-nav .site-nav__item:hover,
-  .site-nav .site-nav__item:active,
-  .site-nav__item:hover .site-nav__icon {
-    transform: none;
+  .site-nav__item.is-active:hover::after { transform: translateX(-125%); }
+  .site-nav__links.is-dragging .site-nav__selection {
+    transform: translateX(var(--nav-pill-x));
   }
 }

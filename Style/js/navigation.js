@@ -2,6 +2,77 @@
     'use strict';
 
     var refreshIdle;
+    var refreshSelection;
+
+    function setupSelection(nav, links) {
+        const selection = links.querySelector('.site-nav__selection');
+        const items = Array.from(links.querySelectorAll('.site-nav__item'));
+        let gesture;
+        let suppressClickUntil = 0;
+
+        function position() {
+            const active = links.querySelector('.is-active');
+            if (!active || gesture?.dragging) return;
+            selection.style.setProperty('--nav-pill-x', active.offsetLeft + 'px');
+            selection.style.width = active.offsetWidth + 'px';
+            links.classList.add('has-selection');
+        }
+        function finish(event, navigate) {
+            if (event.pointerId !== gesture?.id) return;
+            const {dragging, target} = gesture;
+            gesture = null;
+            links.classList.remove('is-dragging');
+            links.querySelector('.is-drag-target')?.classList.remove('is-drag-target');
+            position();
+            if (dragging) {
+                suppressClickUntil = performance.now() + 350;
+                if (navigate && target && !target.classList.contains('is-active')) target.click();
+            }
+            refreshIdle?.();
+        }
+        links.addEventListener('pointerdown', event => {
+            const active = event.target.closest('.is-active');
+            if (!active || !event.isPrimary || event.button !== 0 ||
+                event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+            gesture = {id: event.pointerId, start: event.clientX, active};
+        });
+        links.addEventListener('pointermove', event => {
+            if (event.pointerId !== gesture?.id) return;
+            if (!event.buttons) {
+                finish(event, false);
+                return;
+            }
+            const delta = event.clientX - gesture.start;
+            if (!gesture.dragging && Math.abs(delta) < 7) return;
+            if (!gesture.dragging) {
+                gesture.dragging = true;
+                links.classList.add('is-dragging');
+                links.setPointerCapture(event.pointerId);
+            }
+            const width = gesture.active.offsetWidth;
+            const x = Math.max(0, Math.min(links.clientWidth - width, gesture.active.offsetLeft + delta));
+            selection.style.setProperty('--nav-pill-x', x + 'px');
+            const center = x + width / 2;
+            const target = items.find(item => center >= item.offsetLeft && center < item.offsetLeft + item.offsetWidth);
+            if (target !== gesture.target) {
+                gesture.target?.classList.remove('is-drag-target');
+                target?.classList.add('is-drag-target');
+                gesture.target = target;
+            }
+        });
+        links.addEventListener('pointerup', event => finish(event, true));
+        links.addEventListener('pointercancel', event => finish(event, false));
+        links.addEventListener('lostpointercapture', event => finish(event, false));
+        nav.addEventListener('click', event => {
+            if (event.isTrusted && event.detail && performance.now() < suppressClickUntil) {
+                event.preventDefault();
+                event.stopImmediatePropagation();
+                suppressClickUntil = 0;
+            }
+        }, true);
+        if (window.ResizeObserver) new ResizeObserver(position).observe(links);
+        refreshSelection = position;
+    }
 
     function setupCollapse() {
         var nav = document.querySelector('.site-nav');
@@ -16,7 +87,7 @@
         var downward = 0;
 
         function protectedInteraction() {
-            return hovered || (keyboard && nav.contains(document.activeElement));
+            return hovered || links.classList.contains('is-dragging') || (keyboard && nav.contains(document.activeElement));
         }
         function collapse() {
             window.clearTimeout(idleTimer);
@@ -45,6 +116,7 @@
         }
         toggle.hidden = false;
         nav.classList.add('is-enhanced');
+        setupSelection(nav, links);
         toggle.addEventListener('click', function (event) {
             keyboard = event.detail === 0;
             expand();
@@ -110,6 +182,7 @@
             }
         });
         setupCollapse();
+        if (refreshSelection) refreshSelection();
         if (refreshIdle) refreshIdle();
     }
 

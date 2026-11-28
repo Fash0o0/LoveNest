@@ -3,8 +3,8 @@ $status = ((string) $list['icon'] === '1') ? 'completed' : 'pending';
 $completed = $status === 'completed';
 $id = (int) $list['id'];
 $eventName = htmlspecialchars((string) $list['eventname'], ENT_QUOTES, 'UTF-8', false);
-$imageUrl = trim((string) ($list['imgurl'] ?? ''));
-$hasImage = $imageUrl !== '' && $imageUrl !== '0';
+$imageUrl = little_safe_url((string) ($list['imgurl'] ?? ''));
+$hasImage = $imageUrl !== '';
 $attachmentId = 'list-attachment-' . $id;
 $statusLabel = $completed ? '标为未完成' : '标为完成';
 ob_start();
@@ -57,8 +57,11 @@ ob_start();
     <?php if ($hasImage): ?>
     <div class="list-item__attachment" id="<?php echo $attachmentId; ?>" hidden>
         <div class="list-item__attachment-content">
-        <img class="spotlight" data-list-image="<?php echo htmlspecialchars($imageUrl, ENT_QUOTES, 'UTF-8', false); ?>"
-            alt="<?php echo $eventName; ?>" loading="lazy" decoding="async">
+        <a href="<?= little_escape($imageUrl) ?>" data-no-pjax data-view-photo
+           data-title="<?= $eventName ?>">
+            <img data-list-image="<?= little_escape($imageUrl) ?>"
+                 alt="<?= $eventName ?>" loading="lazy" decoding="async">
+        </a>
         </div>
     </div>
     <?php endif; ?>

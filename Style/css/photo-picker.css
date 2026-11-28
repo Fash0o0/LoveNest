@@ -14,7 +14,7 @@
     list-style: none;
     cursor: pointer;
 }
-.photo-picker__trigger:hover { background: #edf4fc; }
+.photo-picker__trigger { --soft-button-bg: #edf4fc; }
 .photo-picker__trigger:focus-visible { outline: 2px solid #1d62c5; outline-offset: 2px; }
 .photo-picker__trigger:disabled { opacity: .6; cursor: wait; }
 .photo-picker__trigger::-webkit-details-marker { display: none; }

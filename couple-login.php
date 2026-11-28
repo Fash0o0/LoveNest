@@ -60,6 +60,7 @@ $cover = little_safe_url((string) ($settings['bgimg'] ?? '')) ?: '/Style/img/Cov
     <title>登录小窝 · <?= little_escape($brand) ?></title>
     <link rel="icon" href="/Style/img/like.svg">
     <link rel="stylesheet" href="/Style/css/login.css?v=<?= filemtime(__DIR__ . '/Style/css/login.css') ?>">
+    <link rel="stylesheet" href="/Style/css/motion.css?v=<?= filemtime(__DIR__ . '/Style/css/motion.css') ?>">
 </head>
 <body>
 <header class="mast">

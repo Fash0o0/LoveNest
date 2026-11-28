@@ -17,7 +17,7 @@ $selectedPerson = ($_GET['person'] ?? '') === 'girl' ? 'girl' : 'boy';
             <p>晴雨各一方，冷暖都放在心上。</p>
         </header>
         <div class="weather-switch-slot">
-            <div class="weather-switch">
+            <div class="weather-switch glass-control" data-glass>
                 <?php $currentProfile = weather_person($text, $selectedPerson); $nextProfile = weather_person($text, $selectedPerson === 'boy' ? 'girl' : 'boy'); ?>
                 <button type="button" class="weather-switch__item" data-weather-person="<?php echo weather_escape($selectedPerson); ?>" aria-label="<?php echo weather_escape('当前为' . $currentProfile['name'] . '的天气，点击切换为' . $nextProfile['name']); ?>">
                     <?php foreach ($weather as $key => $person): $profile = weather_person($text, $key); ?>
@@ -44,10 +44,10 @@ $selectedPerson = ($_GET['person'] ?? '') === 'girl' ? 'girl' : 'boy';
                 <header class="weather-identity weather-person__heading">
                     <img class="weather-avatar" src="<?php echo weather_escape($profile['avatar']); ?>" alt="<?php echo weather_escape($profile['name'] . '的头像'); ?>" width="52" height="52">
                     <div><h2 id="weather-<?php echo $key; ?>"><?php echo weather_escape($profile['name']); ?></h2><p><?php echo weather_escape($person['location']['display']); ?></p></div>
-                    <button type="button" class="weather-person__switch" aria-label="<?php echo weather_escape('切换为' . weather_person($text, $key === 'boy' ? 'girl' : 'boy')['name'] . '的天气'); ?>"></button>
+                    <button type="button" class="weather-person__switch soft-feedback" aria-label="<?php echo weather_escape('切换为' . weather_person($text, $key === 'boy' ? 'girl' : 'boy')['name'] . '的天气'); ?>"></button>
                 </header>
 
-                <article class="weather-panel weather-glass">
+                <article class="weather-panel">
                     <header class="weather-panel__heading"><h3>此刻天气</h3><?php echo weather_stamp($person['now']); ?></header>
                     <?php if ($now): ?>
                         <div class="weather-current">
@@ -60,7 +60,7 @@ $selectedPerson = ($_GET['person'] ?? '') === 'girl' ? 'girl' : 'boy';
                     <?php else: ?><p class="weather-empty">暂未获取当前天气，请稍后再来看看。</p><?php endif; ?>
                 </article>
 
-                <article class="weather-panel weather-glass">
+                <article class="weather-panel">
                     <header class="weather-panel__heading"><h3>天气预警</h3><?php echo weather_stamp($person['warning']); ?></header>
                     <?php if ($warnings): foreach ($warnings as $warning): ?>
                         <div class="weather-warning">
@@ -74,7 +74,7 @@ $selectedPerson = ($_GET['person'] ?? '') === 'girl' ? 'girl' : 'boy';
                     <?php endif; ?>
                 </article>
 
-                <article class="weather-panel weather-glass">
+                <article class="weather-panel">
                     <header class="weather-panel__heading"><h3>未来三天</h3><?php echo weather_stamp($person['daily']); ?></header>
                     <?php if ($daily): foreach ($daily as $day): ?>
                         <details class="weather-day">
@@ -88,7 +88,7 @@ $selectedPerson = ($_GET['person'] ?? '') === 'girl' ? 'girl' : 'boy';
                     <?php endforeach; ?><p class="weather-caption">点击日期，查看昼夜风况与日月升落等详情。</p><?php else: ?><p class="weather-empty">暂未获取未来三天天气。</p><?php endif; ?>
                 </article>
 
-                <article class="weather-panel weather-glass">
+                <article class="weather-panel">
                     <header class="weather-panel__heading"><h3>未来 24 小时</h3><?php echo weather_stamp($person['hourly']); ?></header>
                     <?php if ($hours): ?>
                         <div class="weather-hourly" role="region" aria-label="逐小时天气，可左右滚动" tabindex="0">
@@ -104,7 +104,7 @@ $selectedPerson = ($_GET['person'] ?? '') === 'girl' ? 'girl' : 'boy';
                     <?php else: ?><p class="weather-empty">暂未获取逐小时天气。</p><?php endif; ?>
                 </article>
 
-                <article class="weather-panel weather-glass">
+                <article class="weather-panel">
                     <header class="weather-panel__heading"><h3>未来两小时降水</h3><?php echo weather_stamp($person['minutely']); ?></header>
                     <?php if (!empty($person['minutely']['summary'])): ?><p class="weather-rain-summary"><?php echo weather_escape($person['minutely']['summary']); ?></p><?php endif; ?>
                     <?php if ($rain):
@@ -117,7 +117,7 @@ $selectedPerson = ($_GET['person'] ?? '') === 'girl' ? 'girl' : 'boy';
                     <?php elseif (empty($person['minutely']['summary'])): ?><p class="weather-empty">暂未获取分钟降水信息。</p><?php endif; ?>
                 </article>
 
-                <article class="weather-panel weather-glass">
+                <article class="weather-panel">
                     <header class="weather-panel__heading"><h3>空气质量</h3><?php echo weather_stamp($person['air']); ?></header>
                     <?php if ($airIndexes): foreach ($airIndexes as $air): ?>
                         <div class="weather-air"><div class="weather-air__score"><strong><?php echo weather_value($air, isset($air['aqiDisplay']) ? 'aqiDisplay' : 'aqi'); ?></strong><div><b><?php echo weather_value($air, 'category'); ?></b><span><?php echo weather_value($air, 'name'); ?></span></div></div>
@@ -136,7 +136,7 @@ $selectedPerson = ($_GET['person'] ?? '') === 'girl' ? 'girl' : 'boy';
                     <?php endif; ?>
                 </article>
 
-                <article class="weather-panel weather-glass">
+                <article class="weather-panel">
                     <header class="weather-panel__heading"><h3>今日生活指数</h3><?php echo weather_stamp($person['indices']); ?></header>
                     <?php if ($indices): foreach ($indices as $index): ?>
                         <div class="weather-lifestyle"><div><h4><?php echo weather_escape($index['name'] ?? '生活指数'); ?></h4><span><?php echo weather_value($index, 'category'); ?></span></div><p><?php echo weather_escape($index['text'] ?? ''); ?></p><p class="weather-caption"><?php echo weather_value($index, 'date'); ?> · 等级 <?php echo weather_value($index, 'level'); ?></p></div>
